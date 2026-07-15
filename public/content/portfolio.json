@@ -1,0 +1,269 @@
+{
+  "profile": {
+    "prompt": {
+      "user": "shino",
+      "host": "portfolio",
+      "path": "~"
+    },
+    "about": {
+      "en-US": [
+        "Shino (ACAne0320) is a developer interested in AI agents, open source, command-line tools, and media workflows.",
+        "They build projects including OpenBBQ and Yui, and contribute to the Dify and Memobase ecosystems.",
+        "Their preferred tools are observable, composable, and useful to both people and agents."
+      ],
+      "zh-CN": [
+        "诗浓（ACAne0320）是一名关注 AI Agent、开源、命令行工具与媒体工作流的开发者。",
+        "正在构建 OpenBBQ、Yui 等项目，也持续参与 Dify 与 Memobase 生态。",
+        "偏好可观察、可组合，并且能真正交给人和智能体使用的工具。"
+      ],
+      "ja-JP": [
+        "Shino（ACAne0320）は AI エージェント、オープンソース、CLI ツール、メディア工程に関心を持つ開発者です。",
+        "OpenBBQ や Yui を開発しながら、Dify と Memobase のエコシステムにも参加しています。",
+        "人とエージェントの両方が使える、観察可能で組み合わせやすい道具を好みます。"
+      ]
+    },
+    "contact": [
+      {
+        "label": "email",
+        "value": "nyaashino@gmail.com",
+        "href": "mailto:nyaashino@gmail.com",
+        "tone": "accent"
+      },
+      {
+        "label": "github",
+        "value": "github.com/ACAne0320",
+        "href": "https://github.com/ACAne0320",
+        "tone": "accent"
+      },
+      {
+        "label": "x",
+        "value": "x.com/ACAne0320",
+        "href": "https://x.com/ACAne0320",
+        "tone": "accent"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "slug": "openbbq",
+      "title": "OpenBBQ",
+      "year": "2026",
+      "status": {
+        "en-US": "active",
+        "zh-CN": "活跃开发",
+        "ja-JP": "開発中"
+      },
+      "stack": ["Python", "FFmpeg", "whisper.cpp", "CLI", "Agents"],
+      "license": "Apache-2.0",
+      "url": "https://github.com/ACAne0320/OpenBBQ",
+      "summary": {
+        "en-US": "An agent-driven CLI for video translation and subtitle production.",
+        "zh-CN": "面向智能体的视频翻译与字幕生产 CLI。",
+        "ja-JP": "エージェント駆動の動画翻訳・字幕制作 CLI。"
+      },
+      "detail": {
+        "en-US": [
+          "A composable workflow for downloading media, transcribing audio, segmenting, translating, reviewing, exporting, and burning subtitles.",
+          "It keeps intermediate artifacts explicit so long-running jobs can be inspected, resumed, and handed to an agent."
+        ],
+        "zh-CN": [
+          "将媒体下载、音频转写、分段、翻译、审校、导出与字幕烧录组织成可组合工作流。",
+          "中间产物保持明确，使长任务可以被检查、恢复，并交由智能体接续。"
+        ],
+        "ja-JP": [
+          "メディア取得、文字起こし、分割、翻訳、レビュー、書き出し、字幕焼き込みを構成可能な工程にまとめます。",
+          "中間成果物を明示し、長時間ジョブの確認、再開、エージェントへの引き継ぎを可能にします。"
+        ]
+      }
+    },
+    {
+      "slug": "yui",
+      "title": "Yui",
+      "year": "2026",
+      "status": {
+        "en-US": "experimental",
+        "zh-CN": "实验中",
+        "ja-JP": "実験中"
+      },
+      "stack": ["TypeScript", "Desktop", "Local-first", "Agents"],
+      "license": "MIT",
+      "url": "https://github.com/ACAne0320/Yui",
+      "summary": {
+        "en-US": "A local-first, extensible personal assistant that lives on your computer.",
+        "zh-CN": "运行在个人电脑上的本地优先、可扩展个人助理。",
+        "ja-JP": "自分のコンピューターで動く、ローカルファーストで拡張可能な個人アシスタント。"
+      },
+      "detail": {
+        "en-US": [
+          "Yui is designed around a quiet desktop conversation, local data, durable memory, and extensions that stay under the user's control.",
+          "The project explores what a personal agent feels like when privacy and ownership are defaults rather than add-ons."
+        ],
+        "zh-CN": [
+          "Yui 围绕安静的桌面对话、本地数据、持久记忆与用户可控扩展进行设计。",
+          "它探索的是：当隐私与数据所有权成为默认条件时，个人智能体应该是什么样子。"
+        ],
+        "ja-JP": [
+          "静かなデスクトップ会話、ローカルデータ、永続的な記憶、利用者が管理できる拡張を中心に設計しています。",
+          "プライバシーと所有権を標準にした個人エージェントのあり方を探るプロジェクトです。"
+        ]
+      }
+    },
+    {
+      "slug": "ncmp",
+      "title": "ncmp",
+      "year": "2024",
+      "status": {
+        "en-US": "maintained",
+        "zh-CN": "持续维护",
+        "ja-JP": "メンテナンス中"
+      },
+      "stack": ["Python", "GitHub Actions", "Notifications"],
+      "license": "MIT",
+      "url": "https://github.com/ACAne0320/ncmp",
+      "summary": {
+        "en-US": "Automation for NetEase Cloud Music Partner tasks, locally or through GitHub Actions.",
+        "zh-CN": "支持本地与 GitHub Actions 运行的网易云音乐合伙人任务脚本。",
+        "ja-JP": "ローカルまたは GitHub Actions で動く NetEase Cloud Music Partner 自動化。"
+      },
+      "detail": {
+        "en-US": [
+          "ncmp automates repetitive Music Partner tasks and includes cookie-expiry notifications and refresh workflows.",
+          "It is the most widely used project in this portfolio and grew from a small personal script into an open-source utility."
+        ],
+        "zh-CN": [
+          "ncmp 自动处理重复的音乐合伙人任务，并提供 Cookie 过期提醒与刷新流程。",
+          "它从一个个人脚本逐渐成长为本作品集中使用人数最多的开源工具。"
+        ],
+        "ja-JP": [
+          "反復的な Music Partner タスクを自動化し、Cookie 期限切れ通知と更新フローも備えています。",
+          "個人スクリプトから、このポートフォリオで最も広く使われるオープンソースツールへ成長しました。"
+        ]
+      }
+    },
+    {
+      "slug": "now-playing",
+      "title": "now-playing",
+      "year": "2025",
+      "status": {
+        "en-US": "maintained",
+        "zh-CN": "持续维护",
+        "ja-JP": "メンテナンス中"
+      },
+      "stack": ["Python", "FastAPI", "SVG", "Media APIs"],
+      "url": "https://github.com/ACAne0320/now-playing",
+      "summary": {
+        "en-US": "Cross-platform media capture with live SVG cards for OBS and GitHub profiles.",
+        "zh-CN": "跨平台媒体状态捕获，以及面向 OBS 与 GitHub 主页的实时 SVG 卡片。",
+        "ja-JP": "OBS と GitHub プロフィール向けライブ SVG カード付きクロスプラットフォーム再生情報取得。"
+      },
+      "detail": {
+        "en-US": [
+          "Captures current media playback across platforms and exposes the result as lightweight, customizable SVG cards.",
+          "The same small service can power streaming overlays, profile widgets, and personal dashboards."
+        ],
+        "zh-CN": [
+          "跨平台捕获当前媒体播放状态，并将结果输出为轻量、可定制的 SVG 卡片。",
+          "同一套小型服务可用于直播覆盖层、个人主页挂件与自用仪表盘。"
+        ],
+        "ja-JP": [
+          "各プラットフォームの再生情報を取得し、軽量でカスタマイズ可能な SVG カードとして公開します。",
+          "配信オーバーレイ、プロフィール部品、個人ダッシュボードに同じサービスを利用できます。"
+        ]
+      }
+    },
+    {
+      "slug": "dify-plugin-memobase",
+      "title": "dify-plugin-memobase",
+      "year": "2025",
+      "status": {
+        "en-US": "maintained",
+        "zh-CN": "持续维护",
+        "ja-JP": "メンテナンス中"
+      },
+      "stack": ["Python", "Dify", "Memobase", "Agent memory"],
+      "url": "https://github.com/ACAne0320/dify-plugin-memobase",
+      "summary": {
+        "en-US": "A Dify plugin for durable user profiles, events, and memory through Memobase.",
+        "zh-CN": "通过 Memobase 为 Dify 提供用户画像、事件与持久记忆。",
+        "ja-JP": "Memobase を通じて Dify にユーザープロフィール、イベント、長期記憶を追加するプラグイン。"
+      },
+      "detail": {
+        "en-US": [
+          "Connects Dify applications to self-hosted or managed Memobase deployments.",
+          "The plugin exposes user, profile, event, and memory operations as tools that can be composed in agent workflows."
+        ],
+        "zh-CN": [
+          "将 Dify 应用连接到自托管或托管版 Memobase。",
+          "把用户、画像、事件与记忆操作暴露为工具，供智能体工作流组合使用。"
+        ],
+        "ja-JP": [
+          "Dify アプリをセルフホストまたはマネージド Memobase に接続します。",
+          "ユーザー、プロフィール、イベント、記憶操作をエージェント工程で組み合わせられるツールとして提供します。"
+        ]
+      }
+    },
+    {
+      "slug": "syncless-cli",
+      "title": "syncless-cli",
+      "year": "2026",
+      "status": {
+        "en-US": "active",
+        "zh-CN": "活跃开发",
+        "ja-JP": "開発中"
+      },
+      "stack": ["TypeScript", "Node.js", "CLI", "JSON"],
+      "license": "MIT",
+      "url": "https://github.com/ACAne0320/syncless-cli",
+      "summary": {
+        "en-US": "A scriptable CLI wrapper for the official Syncless APIs.",
+        "zh-CN": "面向官方 Syncless API 的可脚本化命令行封装。",
+        "ja-JP": "公式 Syncless API をスクリプトから扱うための CLI ラッパー。"
+      },
+      "detail": {
+        "en-US": [
+          "Provides authentication and project, task, and user operations from a predictable command-line interface.",
+          "Machine-readable JSON output makes the same commands practical for people, scripts, and agents."
+        ],
+        "zh-CN": [
+          "通过可预测的命令行界面提供认证，以及项目、任务与用户操作。",
+          "机器可读的 JSON 输出，让同一组命令可以同时服务于人、脚本与智能体。"
+        ],
+        "ja-JP": [
+          "予測可能な CLI から認証、プロジェクト、タスク、ユーザー操作を提供します。",
+          "機械可読な JSON 出力により、人、スクリプト、エージェントが同じコマンドを利用できます。"
+        ]
+      }
+    },
+    {
+      "slug": "amap-weather-mcp-server",
+      "title": "amap-weather-mcp-server",
+      "year": "2025",
+      "status": {
+        "en-US": "maintained",
+        "zh-CN": "持续维护",
+        "ja-JP": "メンテナンス中"
+      },
+      "stack": ["Python", "MCP", "Amap API", "httpx"],
+      "url": "https://github.com/ACAne0320/amap-weather-mcp-server",
+      "summary": {
+        "en-US": "An MCP server for real-time and forecast weather across Chinese cities.",
+        "zh-CN": "基于高德地图 API 的中国城市实时与预报天气 MCP Server。",
+        "ja-JP": "中国各都市の現在・予報天気を提供する Amap API ベースの MCP Server。"
+      },
+      "detail": {
+        "en-US": [
+          "Wraps Amap weather and city-search APIs behind a focused MCP interface.",
+          "Agents can resolve Chinese city names and request current conditions or forecasts without handling vendor API details."
+        ],
+        "zh-CN": [
+          "用聚焦的 MCP 接口封装高德天气与城市搜索 API。",
+          "智能体无需处理供应商 API 细节，即可解析中国城市并查询实时天气或预报。"
+        ],
+        "ja-JP": [
+          "Amap の天気・都市検索 API を小さな MCP インターフェースにまとめます。",
+          "エージェントはベンダー API の詳細を扱わずに中国の都市名を解決し、現在または予報天気を取得できます。"
+        ]
+      }
+    }
+  ]
+}

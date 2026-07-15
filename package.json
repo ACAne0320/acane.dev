@@ -1,0 +1,34 @@
+{
+  "name": "acane-terminal-portfolio",
+  "version": "1.0.0",
+  "description": "ACAne0320's terminal-native portfolio and Markdown blog.",
+  "private": true,
+  "license": "MIT",
+  "author": "ACAne0320",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm test && vite build",
+    "preview": "vite preview",
+    "test": "node --test src/*.test.js",
+    "check": "npm run build && wrangler deploy --dry-run",
+    "content:import-legacy": "node scripts/import-legacy-blog.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "marked": "^18.0.6",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.0.4",
+    "cheerio": "^1.2.0",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2",
+    "vite": "6.4.2",
+    "wrangler": "^4.110.0"
+  }
+}
