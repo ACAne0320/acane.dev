@@ -5,6 +5,13 @@
   "private": true,
   "license": "MIT",
   "author": "ACAne0320",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ACAne0320/acane.dev.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ACAne0320/acane.dev/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=20"
