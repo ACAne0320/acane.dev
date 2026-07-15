@@ -29,7 +29,7 @@ source: "https://blog.nyaashino.com/post/try_open_source/"
 
 在第一个 PR 被拒绝后，我开始写我自己的开源项目。 参考了其他脚本的实现方式，并使用我更熟悉的 Github Actions 去实现定时任务。
 
-于是我第一个真正意义上对其他人有用的开源项目 `ncmp` 就这样诞生了。 ![ncmp](https://r2.nyaashino.com/docs/imgs/try_open_source/ncmp.png)
+于是我第一个真正意义上对其他人有用的开源项目 `ncmp` 就这样诞生了。 ![ncmp](https://r2.acane.dev/docs/imgs/try_open_source/ncmp.png)
 
 # Dify
 
@@ -47,16 +47,16 @@ source: "https://blog.nyaashino.com/post/try_open_source/"
 
 总之，我开始在业余时间给 Dify 提交 PR，收获颇丰。
 
--   我也可以数格子了！ ![github\_contributions](https://r2.nyaashino.com/docs/imgs/try_open_source/github_contributions.png)
--   群里抽到的 Dify SaaS Pro ! ![dify\_cloud\_pro](https://r2.nyaashino.com/docs/imgs/try_open_source/dify_cloud_pro.png)
+-   我也可以数格子了！ ![github\_contributions](https://r2.acane.dev/docs/imgs/try_open_source/github_contributions.png)
+-   群里抽到的 Dify SaaS Pro ! ![dify\_cloud\_pro](https://r2.acane.dev/docs/imgs/try_open_source/dify_cloud_pro.png)
 -   100k stars 时，来自官方的[感谢](https://dify.ai/blog/100k-stars-on-github-thank-you-to-our-amazing-open-source-community)! (很荣幸成为这 18 分之 1 )
--   Contributions Top 50 ! ![dify\_contributions](https://r2.nyaashino.com/docs/imgs/try_open_source/dify_contributions.png)
+-   Contributions Top 50 ! ![dify\_contributions](https://r2.acane.dev/docs/imgs/try_open_source/dify_contributions.png)
 
 我也尝试设计过一个大的需求（workflow schedule），由于后续发现官方已经有计划了遂弃坑23333
 
-杂乱的文档： ![workflow\_schedule\_design](https://r2.nyaashino.com/docs/imgs/try_open_source/workflow_schedule_design.png)
+杂乱的文档： ![workflow\_schedule\_design](https://r2.acane.dev/docs/imgs/try_open_source/workflow_schedule_design.png)
 
-第一次尝试设计UI： ![schedule\_ul](https://r2.nyaashino.com/docs/imgs/try_open_source/schedule_ul.png)
+第一次尝试设计UI： ![schedule\_ul](https://r2.acane.dev/docs/imgs/try_open_source/schedule_ul.png)
 
 在为 Dify 贡献的过程中，也学习到了很多设计，无论是前端还是后端，这真的是一个很棒的项目！ 在此感谢 Dify 的所有开发人员以及社区运营们没有你们就没有这么棒的项目诞生！
 
@@ -70,7 +70,7 @@ I Love Dify !
 
 在插件开发的过程中也找到了 memobase 中的一些小bug以及文档中的一些小错误。 五一假期期间花了两天完成了该插件，放假一个人写代码好舒服！
 
-> 嘿嘿插件被夸啦 ![memobase\_kuakua](https://r2.nyaashino.com/docs/imgs/try_open_source/memobase_kuakua.png)
+> 嘿嘿插件被夸啦 ![memobase\_kuakua](https://r2.acane.dev/docs/imgs/try_open_source/memobase_kuakua.png)
 
 # Summary
 

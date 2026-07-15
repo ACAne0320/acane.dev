@@ -2,6 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "acane-terminal-portfolio",
   "compatibility_date": "2026-07-15",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "acane.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
