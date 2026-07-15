@@ -22,7 +22,7 @@ excerpt: "显示在 blog 列表中的一句简介。"
 正文。
 ```
 
-提交该文件后，构建过程会自动把它加入 `blog` 列表和 `cat blog/<slug>` 的 Tab 补全。
+提交该文件后，构建过程会自动把本地化标题加入 `blog` 列表。文章可通过 `blog 1`、`blog <slug>` 或 `blog "文章标题"` 打开，`blog <slug>` 支持 Tab 补全。
 
 ## 可选翻译
 

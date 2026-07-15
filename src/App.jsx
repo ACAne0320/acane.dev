@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getCopy, localize, SUPPORTED_LOCALES } from "./content.js";
+import { ContentPager } from "./ContentPager.jsx";
 import { MarkdownTerminal } from "./MarkdownTerminal.jsx";
 import { loadPortfolioContent } from "./portfolio.js";
 import {
@@ -9,6 +10,7 @@ import {
   commonPrefix,
   completeInput,
   getCompletions,
+  resolveContentItem,
   suggestCommand,
   tokenize,
 } from "./shell.js";
@@ -18,7 +20,14 @@ const LOCALE_KEY = "portfolio-shell.locale";
 const THEME_KEY = "portfolio-shell.theme";
 
 const text = (value = "", tone = "normal") => ({ kind: "text", value, tone });
-const pair = (label, value, tone = "normal", href = "") => ({ kind: "pair", label, value, tone, href });
+const pair = (label, value, tone = "normal", href = "", compact = false) => ({
+  kind: "pair",
+  label,
+  value,
+  tone,
+  href,
+  compact,
+});
 const blank = () => ({ kind: "blank" });
 const markdown = (source = "") => ({ kind: "markdown", source });
 
@@ -58,7 +67,7 @@ function readHistory() {
 
 function Prompt({ config }) {
   const user = config?.user ?? "user";
-  const host = config?.host ?? "portfolio";
+  const host = config?.host ?? "acane.dev";
   const path = config?.path ?? "~";
   return (
     <span className="prompt" aria-hidden="true">
@@ -97,7 +106,7 @@ function OutputLine({ line }) {
   if (line.kind === "markdown") return <MarkdownTerminal source={line.source} />;
   if (line.kind === "pair") {
     return (
-      <div className={`terminal-line terminal-pair tone-${line.tone}`}>
+      <div className={`terminal-line terminal-pair${line.compact ? " terminal-pair-compact" : ""} tone-${line.tone}`}>
         <span className="pair-label">{line.label}</span>
         {line.href ? (
           <a className="pair-value terminal-link" href={line.href} rel="noreferrer" target="_blank">
@@ -115,8 +124,9 @@ function OutputLine({ line }) {
 function helpLines(copy, command) {
   const usage = {
     about: ["about", "whoami"],
-    projects: ["projects", "cat projects/openbbq"],
-    blog: ["blog", "cat blog/try_open_source"],
+    project: ["project [number|slug|title]", "project openbbq"],
+    projects: ["projects", "project openbbq"],
+    blog: ["blog [number|slug|title]", "blog 1"],
     contact: ["contact", "cat contact.txt"],
     open: ["open <projects|blog|about|contact>", "open projects"],
     ls: ["ls [projects|blog]", "ls projects"],
@@ -141,7 +151,7 @@ function helpLines(copy, command) {
     ];
   }
 
-  const portfolioCommands = ["about", "projects", "blog", "contact", "open"];
+  const portfolioCommands = ["about", "project", "blog", "contact"];
   const shellCommands = ["ls", "cat", "lang", "theme", "history", "status", "pwd", "date", "clear", "help"];
   return [
     text(copy.commands, "heading"),
@@ -169,8 +179,14 @@ function projectListLines(copy, projects, locale) {
   return [
     text(copy.projectsTitle, "heading"),
     blank(),
-    ...projects.map((project) =>
-      pair(`projects/${project.slug}`, `${project.year} · ${localize(project.summary, locale)}`, "normal"),
+    ...projects.map((project, index) =>
+      pair(
+        `[${String(index + 1).padStart(2, "0")}]`,
+        `${localize(project.title, locale)} · ${project.year} — ${localize(project.summary, locale)}`,
+        "normal",
+        "",
+        true,
+      ),
     ),
     blank(),
     text(copy.projectTip, "muted"),
@@ -181,7 +197,6 @@ function projectDetailLines(project, locale) {
   const paragraphs = asParagraphs(localize(project.detail, locale));
   return [
     text(`${localize(project.title, locale)} · ${project.year}`, "heading"),
-    pair("path", `projects/${project.slug}`, "muted"),
     pair("status", localize(project.status, locale), "accent"),
     pair("stack", project.stack.join(" · ")),
     ...(project.license ? [pair("license", project.license)] : []),
@@ -198,21 +213,11 @@ function blogListLines(copy, posts, locale) {
   return [
     text(copy.blogTitle, "heading"),
     blank(),
-    ...posts.map((post) => pair(`blog/${post.slug}`, `${post.date} · ${localize(post.title, locale)}`)),
+    ...posts.map((post, index) =>
+      pair(`[${String(index + 1).padStart(2, "0")}]`, `${localize(post.title, locale)} · ${post.date}`, "normal", "", true),
+    ),
     blank(),
     text(copy.blogTip, "muted"),
-  ];
-}
-
-function postDetailLines(post, locale) {
-  return [
-    text(localize(post.title, locale), "heading"),
-    pair("path", `blog/${post.slug}`, "muted"),
-    pair("date", post.date, "accent"),
-    blank(),
-    text(localize(post.excerpt, locale), "muted"),
-    blank(),
-    markdown(localize(post.markdown, locale)),
   ];
 }
 
@@ -249,10 +254,13 @@ function routeEntry(portfolio, locale) {
   if (handlers[route]) return { id: `route-${route}`, command: `open ${route}`, lines: handlers[route]() };
 
   const project = portfolio.projects.find((item) => `projects/${item.slug}` === route);
-  if (project) return { id: `route-${route}`, command: `cat ${route}`, lines: projectDetailLines(project, locale) };
-  const post = portfolio.posts.find((item) => `blog/${item.slug}` === route);
-  if (post) return { id: `route-${route}`, command: `cat ${route}`, lines: postDetailLines(post, locale) };
+  if (project) return { id: `route-${route}`, command: `project ${project.slug}`, lines: projectDetailLines(project, locale) };
   return null;
+}
+
+function postSlugFromRoute(portfolio) {
+  const route = locationRoute();
+  return portfolio.posts.find((item) => `blog/${item.slug}` === route)?.slug ?? null;
 }
 
 export function App() {
@@ -266,6 +274,7 @@ export function App() {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [historyDraft, setHistoryDraft] = useState("");
   const [suggestions, setSuggestions] = useState([]);
+  const [readerSlug, setReaderSlug] = useState(null);
   const [visited, setVisited] = useState(() => new Set(["home"]));
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
@@ -276,6 +285,10 @@ export function App() {
     return candidates.filter((candidate) => candidate.toLowerCase() !== current.toLowerCase()).slice(0, 8);
   }, [input, locale, portfolio]);
   const visibleSuggestions = suggestions.length > 0 ? suggestions : liveSuggestions;
+  const readerPost = useMemo(
+    () => portfolio?.posts.find((post) => post.slug === readerSlug) ?? null,
+    [portfolio, readerSlug],
+  );
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -288,7 +301,9 @@ export function App() {
       .then((data) => {
         if (!active) return;
         setPortfolio(data);
+        const nextReaderSlug = postSlugFromRoute(data);
         const entry = routeEntry(data, locale);
+        setReaderSlug(nextReaderSlug);
         setEntries([createBootEntry(locale, "ready"), ...(entry ? [entry] : [])]);
       })
       .catch((error) => {
@@ -303,7 +318,9 @@ export function App() {
   useEffect(() => {
     if (!portfolio) return undefined;
     const syncRoute = () => {
+      const nextReaderSlug = postSlugFromRoute(portfolio);
       const entry = routeEntry(portfolio, locale);
+      setReaderSlug(nextReaderSlug);
       if (entry) setEntries([createBootEntry(locale, "ready"), entry]);
     };
     window.addEventListener("hashchange", syncRoute);
@@ -316,12 +333,12 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
-  }, [entries, visibleSuggestions]);
+    if (!readerSlug) endRef.current?.scrollIntoView({ block: "end" });
+  }, [entries, visibleSuggestions, readerSlug]);
 
   useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (!readerSlug) inputRef.current?.focus({ preventScroll: true });
+  }, [readerSlug]);
 
   function rememberCommand(raw) {
     const next = [...commandHistory, raw].slice(-60);
@@ -338,6 +355,24 @@ export function App() {
 
   function appendEntry(raw, lines) {
     setEntries((current) => [...current, { id: `${Date.now()}-${current.length}`, command: raw, lines }]);
+  }
+
+  function openPost(post, raw) {
+    markVisited("blog");
+    window.history.replaceState(null, "", `#blog/${post.slug}`);
+    appendEntry(raw, [text(`${copy.readerOpened}: ${localize(post.title, locale)}`, "muted")]);
+    setReaderSlug(post.slug);
+  }
+
+  function closeReader() {
+    const post = readerPost;
+    setReaderSlug(null);
+    window.history.replaceState(null, "", "#blog");
+    appendEntry(null, [
+      text(`${copy.readerClosed}${post ? `: ${localize(post.title, locale)}` : ""}`, "muted"),
+      blank(),
+      ...blogListLines(copy, portfolio.posts, locale),
+    ]);
   }
 
   function executeCommand(raw) {
@@ -385,10 +420,44 @@ export function App() {
       return;
     }
 
+    if (command === "project") {
+      markVisited("projects");
+      if (args.length === 0) {
+        window.history.replaceState(null, "", "#projects");
+        appendEntry(trimmed, projectListLines(copy, projects, locale));
+        return;
+      }
+      const selector = args.join(" ");
+      const project = resolveContentItem(projects, selector, locale);
+      if (!project) {
+        appendEntry(trimmed, [
+          text(`project: ${copy.noSuchFile}: ${selector}`, "error"),
+          text(copy.projectTip, "muted"),
+        ]);
+        return;
+      }
+      window.history.replaceState(null, "", `#projects/${project.slug}`);
+      appendEntry(trimmed, projectDetailLines(project, locale));
+      return;
+    }
+
     if (command === "blog") {
       markVisited("blog");
-      window.history.replaceState(null, "", "#blog");
-      appendEntry(trimmed, blogListLines(copy, posts, locale));
+      if (args.length === 0) {
+        window.history.replaceState(null, "", "#blog");
+        appendEntry(trimmed, blogListLines(copy, posts, locale));
+        return;
+      }
+      const selector = args.join(" ");
+      const post = resolveContentItem(posts, selector, locale);
+      if (!post) {
+        appendEntry(trimmed, [
+          text(`blog: ${copy.noSuchFile}: ${selector}`, "error"),
+          text(copy.blogTip, "muted"),
+        ]);
+        return;
+      }
+      openPost(post, trimmed);
       return;
     }
 
@@ -462,9 +531,7 @@ export function App() {
       }
       const post = posts.find((item) => `blog/${item.slug}` === path);
       if (post) {
-        markVisited("blog");
-        window.history.replaceState(null, "", `#blog/${post.slug}`);
-        appendEntry(trimmed, postDetailLines(post, locale));
+        openPost(post, trimmed);
         return;
       }
       appendEntry(trimmed, [text(`cat: ${copy.noSuchFile}: ${args[0]}`, "error")]);
@@ -617,19 +684,25 @@ export function App() {
     }
   }
 
-  function refocusTerminal() {
-    if (window.getSelection()?.toString()) return;
-    inputRef.current?.focus({ preventScroll: true });
+  function refocusTerminal(event) {
+    if (readerSlug) return;
+    if (event.target instanceof Element && event.target.closest("a, button, input, textarea, select")) return;
+    requestAnimationFrame(() => {
+      if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true });
+    });
   }
 
   return (
     <main
-      className="terminal"
+      className={`terminal${readerPost ? " terminal-reader-mode" : ""}`}
       data-theme={theme}
-      onPointerDown={refocusTerminal}
+      onPointerUp={refocusTerminal}
       ref={scrollRef}
       aria-busy={!portfolio}
     >
+      {readerPost ? (
+        <ContentPager copy={copy} locale={locale} onExit={closeReader} post={readerPost} />
+      ) : (
       <div className="terminal-content">
         <section className="terminal-history" role="log" aria-live="polite" aria-relevant="additions text">
           {entries.map((entry) => (
@@ -689,6 +762,7 @@ export function App() {
         </p>
         <div ref={endRef} />
       </div>
+      )}
     </main>
   );
 }

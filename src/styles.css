@@ -82,6 +82,113 @@ input {
   color-scheme: light;
 }
 
+.terminal-reader-mode {
+  overflow: hidden;
+  padding: 0;
+}
+
+.content-pager {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 34px;
+  outline: 0;
+  scrollbar-color: var(--faint) transparent;
+  scrollbar-width: thin;
+}
+
+.pager-toolbar,
+.pager-footer {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2ch;
+  margin: 0 -34px;
+  padding: 10px 34px;
+  background: var(--background);
+  color: var(--muted);
+}
+
+.pager-toolbar {
+  top: 0;
+  border-bottom: 1px solid var(--selection);
+}
+
+.pager-footer {
+  bottom: 0;
+  border-top: 1px solid var(--selection);
+}
+
+.pager-title,
+.pager-progress {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pager-title,
+.pager-exit {
+  color: var(--accent);
+}
+
+.pager-progress {
+  flex: 0 0 auto;
+  color: var(--accent-secondary);
+}
+
+.pager-document {
+  width: min(100%, 94ch);
+  padding: 34px 0 72px;
+}
+
+.pager-heading {
+  margin: 0 0 0.35em;
+  color: var(--heading);
+  font: inherit;
+  font-size: 1.45em;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.pager-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 3ch;
+  margin-bottom: 2em;
+  color: var(--muted);
+}
+
+.pager-excerpt {
+  margin: 0 0 2em;
+  color: var(--muted);
+}
+
+.pager-end {
+  margin: 3em 0 0;
+  color: var(--accent);
+}
+
+.pager-exit {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pager-exit:hover,
+.pager-exit:focus-visible {
+  color: var(--heading);
+  outline: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .terminal *::selection {
   background: var(--selection);
   color: var(--foreground);
@@ -150,8 +257,13 @@ input {
 
 .terminal-pair {
   display: grid;
-  grid-template-columns: minmax(15ch, 27ch) minmax(0, 1fr);
+  grid-template-columns: minmax(12ch, 20ch) minmax(0, 1fr);
   column-gap: 3ch;
+}
+
+.terminal-pair-compact {
+  grid-template-columns: 5ch minmax(0, 1fr);
+  column-gap: 2ch;
 }
 
 .pair-label {
@@ -478,6 +590,24 @@ input {
 
   .completion-values {
     padding-left: 2ch;
+  }
+
+  .content-pager {
+    padding: 0 15px;
+  }
+
+  .pager-toolbar,
+  .pager-footer {
+    margin: 0 -15px;
+    padding: 9px 15px;
+  }
+
+  .pager-document {
+    padding: 25px 0 64px;
+  }
+
+  .pager-footer > span:first-child {
+    display: none;
   }
 }
 

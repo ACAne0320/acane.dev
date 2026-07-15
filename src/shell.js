@@ -14,6 +14,7 @@ export const CANONICAL_COMMANDS = [
   "lang",
   "ls",
   "open",
+  "project",
   "projects",
   "pwd",
   "status",
@@ -23,7 +24,7 @@ export const CANONICAL_COMMANDS = [
 
 const COMMAND_ALIASES = {
   帮助: "help",
-  项目: "projects",
+  项目: "project",
   博客: "blog",
   关于: "about",
   联系: "contact",
@@ -32,7 +33,7 @@ const COMMAND_ALIASES = {
   语言: "lang",
   状态: "status",
   ヘルプ: "help",
-  プロジェクト: "projects",
+  プロジェクト: "project",
   ブログ: "blog",
   自己紹介: "about",
   連絡先: "contact",
@@ -74,7 +75,7 @@ const LOCALE_ALIASES = {
 
 const HELP_COMMANDS = [
   "about",
-  "projects",
+  "project",
   "blog",
   "contact",
   "open",
@@ -116,6 +117,26 @@ export function canonicalLocale(locale = "") {
   return LOCALE_ALIASES[locale.trim().toLowerCase()] ?? LOCALE_ALIASES[locale.trim()] ?? null;
 }
 
+function localizedValue(value, locale) {
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  return value?.[locale] ?? value?.["en-US"] ?? value?.["zh-CN"] ?? value?.["ja-JP"] ?? "";
+}
+
+export function resolveContentItem(items = [], selector = "", locale = "en-US") {
+  const value = selector.trim();
+  if (!value) return null;
+  if (/^\d+$/.test(value)) return items[Number(value) - 1] ?? null;
+
+  const normalized = value.toLocaleLowerCase(locale).replace(/\s+/g, " ");
+  return (
+    items.find((item) => item.slug?.toLocaleLowerCase(locale) === normalized) ??
+    items.find((item) =>
+      localizedValue(item.title, locale).trim().toLocaleLowerCase(locale).replace(/\s+/g, " ") === normalized,
+    ) ??
+    null
+  );
+}
+
 export function completionPool(command, argumentIndex, locale, portfolio = {}) {
   const projects = Array.isArray(portfolio.projects) ? portfolio.projects : [];
   const posts = Array.isArray(portfolio.posts) ? portfolio.posts : [];
@@ -147,6 +168,12 @@ export function completionPool(command, argumentIndex, locale, portfolio = {}) {
       ...posts.map((post) => `blog/${post.slug}`),
     ];
   }
+  if (canonical === "blog") {
+    return posts.flatMap((post, index) => [String(index + 1), post.slug]);
+  }
+  if (canonical === "project") {
+    return projects.flatMap((project, index) => [String(index + 1), project.slug]);
+  }
   if (canonical === "lang") return SUPPORTED_LOCALES;
   if (canonical === "theme") return ["dark", "light"];
   if (canonical === "help") return HELP_COMMANDS;
@@ -160,9 +187,18 @@ export function getCompletions(input, locale = "en-US", portfolio = {}) {
   const current = tokens.length === 0 || hasTrailingSpace ? "" : tokens.at(-1);
   const pool = completionPool(tokens[0] ?? "", argumentIndex, locale, portfolio);
   const lowerCurrent = current.toLowerCase();
+  const numericContentSelector = ["blog", "project"].includes(canonicalCommand(tokens[0] ?? "")) && /^\d+$/.test(current);
   const candidates = pool
     .filter((candidate) => candidate.toLowerCase().startsWith(lowerCurrent))
-    .sort((a, b) => a.localeCompare(b));
+    .filter((candidate) => !numericContentSelector || /^\d+$/.test(candidate))
+    .sort((a, b) => {
+      const aIsNumber = /^\d+$/.test(a);
+      const bIsNumber = /^\d+$/.test(b);
+      if (aIsNumber && bIsNumber) return Number(a) - Number(b);
+      if (aIsNumber) return -1;
+      if (bIsNumber) return 1;
+      return a.localeCompare(b);
+    });
 
   return { candidates, current, argumentIndex };
 }
