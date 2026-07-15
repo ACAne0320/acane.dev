@@ -2,12 +2,12 @@
 
 一个只通过终端交互的个人主页与 Markdown 博客。内容来自 [ACAne0320](https://github.com/ACAne0320) 的真实开源项目，并迁移了原博客的公开文章。
 
-没有顶部导航、卡片列表或 GUI 备用入口。访问者通过 `help`、`projects`、`blog`、`cat`、`lang` 等命令探索内容，Tab 可以补全命令和文章路径。
+没有顶部导航、卡片列表或 GUI 备用入口。访问者通过 `help`、`project`、`blog`、`about`、`lang` 等命令探索内容，Tab 可以补全命令和内容参数。
 
 ## 特性
 
 - 纯终端交互，支持命令历史、空回车、`Ctrl+L`、`Ctrl+C` 与参数补全
-- `en-US`、`zh-CN`、`ja-JP` 界面切换，文章可只提供一种语言
+- `en-US`、`zh-CN` 界面切换，文章可只提供一种语言
 - 从 Markdown 自动生成博客索引、详情与 Tab 候选
 - 安全渲染标题、列表、表格、代码块、链接和图片，不注入文章 HTML
 - 项目和联系方式由 JSON 管理，不硬编码在 React 组件中
@@ -55,7 +55,6 @@ excerpt: "显示在 blog 列表中的一句简介。"
 
 ```text
 content/blog/<slug>/en-US.md
-content/blog/<slug>/ja-JP.md
 ```
 
 同一篇文章的翻译文件必须使用相同日期。图片放在 `public/blog-assets/<slug>/`，然后用 `/blog-assets/<slug>/image.png` 引用。更完整的说明见 [content/blog/README.md](content/blog/README.md)。

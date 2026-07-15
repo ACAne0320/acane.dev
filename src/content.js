@@ -1,8 +1,9 @@
-export const SUPPORTED_LOCALES = ["en-US", "zh-CN", "ja-JP"];
+export const SUPPORTED_LOCALES = ["en-US", "zh-CN"];
 
 export const COPY = {
   "en-US": {
     shellName: "shino's little corner",
+    catGreeting: "meow.",
     boot: [
       "hi, i'm shino. this terminal is my homepage.",
       "try 'blog', 'project', or 'about' · Tab still completes the rest.",
@@ -39,7 +40,14 @@ export const COPY = {
     examples: "EXAMPLES",
     aboutTitle: "ABOUT",
     projectsTitle: "PROJECTS",
-    projectTip: "Open one with: project 1 · project openbbq",
+    createdProjects: "CREATED BY ME",
+    contributedProjects: "CONTRIBUTED TO",
+    projectRole: "role",
+    projectRoles: {
+      creator: "creator",
+      contributor: "contributor",
+    },
+    projectTip: "Open one with: project 1 · project openbbq · project dify",
     blogTitle: "BLOG",
     blogTip: "Read one with: blog 1 · blog \"title\" · Tab completes slugs",
     contactTitle: "CONTACT",
@@ -66,6 +74,7 @@ export const COPY = {
   },
   "zh-CN": {
     shellName: "诗浓的小角落",
+    catGreeting: "喵。",
     boot: [
       "你好，我是诗浓。这个终端就是我的主页。",
       "试试 'blog'、'project' 或 'about' · 其余内容交给 Tab 补全。",
@@ -102,7 +111,14 @@ export const COPY = {
     examples: "示例",
     aboutTitle: "关于",
     projectsTitle: "项目",
-    projectTip: "查看详情：project 1 · project openbbq",
+    createdProjects: "我创建的",
+    contributedProjects: "参与贡献的",
+    projectRole: "角色",
+    projectRoles: {
+      creator: "创建者",
+      contributor: "贡献者",
+    },
+    projectTip: "查看详情：project 1 · project openbbq · project dify",
     blogTitle: "博客",
     blogTip: "阅读文章：blog 1 · blog \"文章标题\" · Tab 可补全 slug",
     contactTitle: "联系",
@@ -127,69 +143,6 @@ export const COPY = {
     readerOpened: "已在阅读器中打开",
     readerClosed: "已退出阅读器",
   },
-  "ja-JP": {
-    shellName: "詩濃の小さな場所",
-    boot: [
-      "こんにちは、詩濃です。このターミナルが私のホームページです。",
-      "'blog'、'project'、'about' をどうぞ · 残りは Tab で補完できます。",
-      "ja-JP · 'lang en-US' で切り替え",
-    ],
-    contentLoading: "ポートフォリオの内容を読み込んでいます...",
-    contentLoadFailed: "ポートフォリオの内容を読み込めませんでした。",
-    contentFix: "/public/content/portfolio.json と /content/blog を確認して再読み込みしてください。",
-    inputLabel: "ターミナルコマンド",
-    commands: "コマンド",
-    portfolio: "ポートフォリオ",
-    shell: "シェル",
-    tips: "ヒント",
-    helpTip: "使い方は 'help <command>'。標準コマンドはすべての言語で英語のままです。",
-    helpDescriptions: {
-      about: "自己紹介と大切にしていること",
-      projects: "主なプロジェクトを表示",
-      project: "プロジェクト一覧、または詳細を直接表示",
-      blog: "記事一覧、またはページャーで記事を読む",
-      contact: "連絡先を表示",
-      open: "ポートフォリオのセクションを開く",
-      ls: "セクションまたはディレクトリを表示",
-      cat: "プロジェクト、記事、テキストを読む",
-      lang: "表示言語を切り替える",
-      theme: "ターミナルテーマを切り替える",
-      history: "コマンド履歴を表示",
-      status: "探索状況を表示",
-      pwd: "現在のパスを表示",
-      date: "ローカル日時を表示",
-      clear: "ターミナル出力を消去",
-      help: "コマンドヘルプを表示",
-    },
-    usage: "使い方",
-    examples: "例",
-    aboutTitle: "ABOUT",
-    projectsTitle: "PROJECTS",
-    projectTip: "詳細：project 1 · project openbbq",
-    blogTitle: "BLOG",
-    blogTip: "記事：blog 1 · blog \"記事タイトル\" · Tab で slug を補完",
-    contactTitle: "CONTACT",
-    statusTitle: "STATUS",
-    explored: "探索済みセクション",
-    localeChanged: "言語を変更しました",
-    themeChanged: "テーマを変更しました",
-    available: "利用可能な値",
-    commandNotFound: "コマンドが見つかりません",
-    didYouMean: "もしかして",
-    missingArgument: "引数がありません",
-    noSuchFile: "ファイルまたはディレクトリがありません",
-    historyEmpty: "コマンド履歴はまだありません。",
-    cancelled: "キャンセルしました",
-    completionLabel: "補完候補",
-    exit: "このシェルはブラウザ上にあります。'clear' で新しい画面にできます。",
-    readerLabel: "記事リーダー",
-    readerProgress: "読書の進捗",
-    readerKeys: "j/k または ↑/↓ スクロール · Space 次ページ · q 終了",
-    readerEnd: "— 記事の終わり —",
-    readerExit: "ターミナルへ戻る",
-    readerOpened: "リーダーで開きました",
-    readerClosed: "リーダーを終了しました",
-  },
 };
 
 export function getCopy(locale) {
@@ -198,5 +151,5 @@ export function getCopy(locale) {
 
 export function localize(value, locale) {
   if (typeof value === "string" || typeof value === "number") return String(value);
-  return value?.[locale] ?? value?.["en-US"] ?? value?.["zh-CN"] ?? value?.["ja-JP"] ?? "";
+  return value?.[locale] ?? value?.["en-US"] ?? value?.["zh-CN"] ?? "";
 }

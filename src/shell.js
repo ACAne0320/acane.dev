@@ -32,14 +32,6 @@ const COMMAND_ALIASES = {
   历史: "history",
   语言: "lang",
   状态: "status",
-  ヘルプ: "help",
-  プロジェクト: "project",
-  ブログ: "blog",
-  自己紹介: "about",
-  連絡先: "contact",
-  クリア: "clear",
-  履歴: "history",
-  言語: "lang",
 };
 
 const PAGE_ALIASES = {
@@ -53,10 +45,6 @@ const PAGE_ALIASES = {
   博客: "blog",
   关于: "about",
   联系: "contact",
-  プロジェクト: "projects",
-  ブログ: "blog",
-  自己紹介: "about",
-  連絡先: "contact",
 };
 
 const LOCALE_ALIASES = {
@@ -67,10 +55,6 @@ const LOCALE_ALIASES = {
   cn: "zh-CN",
   中文: "zh-CN",
   "zh-cn": "zh-CN",
-  ja: "ja-JP",
-  jp: "ja-JP",
-  日本語: "ja-JP",
-  "ja-jp": "ja-JP",
 };
 
 const HELP_COMMANDS = [
@@ -119,7 +103,7 @@ export function canonicalLocale(locale = "") {
 
 function localizedValue(value, locale) {
   if (typeof value === "string" || typeof value === "number") return String(value);
-  return value?.[locale] ?? value?.["en-US"] ?? value?.["zh-CN"] ?? value?.["ja-JP"] ?? "";
+  return value?.[locale] ?? value?.["en-US"] ?? value?.["zh-CN"] ?? "";
 }
 
 export function resolveContentItem(items = [], selector = "", locale = "en-US") {
@@ -143,9 +127,7 @@ export function completionPool(command, argumentIndex, locale, portfolio = {}) {
   const localizedCommands =
     locale === "zh-CN"
       ? ["帮助", "项目", "博客", "关于", "联系", "清屏", "历史", "语言", "状态"]
-      : locale === "ja-JP"
-        ? ["ヘルプ", "プロジェクト", "ブログ", "自己紹介", "連絡先", "クリア", "履歴", "言語"]
-        : [];
+      : [];
 
   if (argumentIndex === 0) return [...CANONICAL_COMMANDS, ...localizedCommands];
 
@@ -154,9 +136,7 @@ export function completionPool(command, argumentIndex, locale, portfolio = {}) {
     const localizedPages =
       locale === "zh-CN"
         ? ["项目", "博客", "关于", "联系"]
-        : locale === "ja-JP"
-          ? ["プロジェクト", "ブログ", "自己紹介", "連絡先"]
-          : [];
+        : [];
     return ["projects", "blog", "about", "contact", ...localizedPages];
   }
   if (canonical === "ls") return ["projects", "blog", "."];

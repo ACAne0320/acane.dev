@@ -1,6 +1,6 @@
 import { marked } from "marked";
 
-const BLOG_PATH = /\/content\/blog\/([a-z0-9]+(?:[-_][a-z0-9]+)*)(?:\/(en-US|zh-CN|ja-JP))?\.md$/;
+const BLOG_PATH = /\/content\/blog\/([a-z0-9]+(?:[-_][a-z0-9]+)*)(?:\/(en-US|zh-CN))?\.md$/;
 
 function parseScalar(value, path, lineNumber) {
   if (value.startsWith('"')) {

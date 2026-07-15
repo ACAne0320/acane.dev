@@ -22,6 +22,14 @@ function validateSlugs(items, path) {
   });
 }
 
+function validateProjectRelations(projects) {
+  projects.forEach((project, index) => {
+    if (!["creator", "contributor"].includes(project.relation)) {
+      throw new Error(`projects[${index}].relation must be creator or contributor`);
+    }
+  });
+}
+
 export function validatePortfolioContent(data) {
   requireObject(data, "portfolio");
   requireObject(data.profile, "profile");
@@ -30,6 +38,7 @@ export function validatePortfolioContent(data) {
   requireArray(data.profile.contact, "profile.contact");
   requireArray(data.projects, "projects");
   validateSlugs(data.projects, "projects");
+  validateProjectRelations(data.projects);
   return data;
 }
 

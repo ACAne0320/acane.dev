@@ -37,7 +37,7 @@ test("the blog directory builds an index from single-language or translated post
   }
 
   const posts = buildBlogPosts(sources);
-  assert.equal(posts.length, 7);
+  assert.equal(posts.length, 4);
   assert.equal(posts[0].slug, "try_open_source");
   assert.ok(posts.every((post) => Object.keys(post.markdown).length >= 1));
   assert.ok(posts.every((post) => post.markdown["zh-CN"]));

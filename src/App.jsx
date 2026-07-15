@@ -30,6 +30,7 @@ const pair = (label, value, tone = "normal", href = "", compact = false) => ({
 });
 const blank = () => ({ kind: "blank" });
 const markdown = (source = "") => ({ kind: "markdown", source });
+const catArt = (greeting) => ({ kind: "cat-art", greeting });
 
 function readStored(key, fallback) {
   try {
@@ -52,7 +53,6 @@ function detectLocale() {
   if (SUPPORTED_LOCALES.includes(stored)) return stored;
   const language = navigator.language?.toLowerCase() ?? "en";
   if (language.startsWith("zh")) return "zh-CN";
-  if (language.startsWith("ja")) return "ja-JP";
   return "en-US";
 }
 
@@ -89,21 +89,32 @@ function createBootEntry(locale, state = "loading", detail = "") {
   const copy = getCopy(locale);
   const lines =
     state === "ready"
-      ? [text(copy.shellName, "accent"), ...copy.boot.map((line) => text(line, "muted"))]
+      ? [catArt(copy.catGreeting), blank(), text(copy.shellName, "accent"), ...copy.boot.map((line) => text(line, "muted"))]
       : state === "error"
         ? [
+            catArt(copy.catGreeting),
+            blank(),
             text(copy.shellName, "accent"),
             text(copy.contentLoadFailed, "error"),
             text(copy.contentFix, "muted"),
             ...(detail ? [text(detail, "muted")] : []),
           ]
-        : [text(copy.shellName, "accent"), text(copy.contentLoading, "muted")];
+        : [catArt(copy.catGreeting), blank(), text(copy.shellName, "accent"), text(copy.contentLoading, "muted")];
   return { id: "boot", command: null, lines };
 }
 
 function OutputLine({ line }) {
   if (line.kind === "blank") return <div className="terminal-line terminal-blank" aria-hidden="true" />;
   if (line.kind === "markdown") return <MarkdownTerminal source={line.source} />;
+  if (line.kind === "cat-art") {
+    return (
+      <div className="terminal-cat" aria-hidden="true">
+        <span>{" /\\_/\\"}</span>
+        <span>{`( o.o )   ${line.greeting}`}</span>
+        <span>{" > ^ <"}</span>
+      </div>
+    );
+  }
   if (line.kind === "pair") {
     return (
       <div className={`terminal-line terminal-pair${line.compact ? " terminal-pair-compact" : ""} tone-${line.tone}`}>
@@ -131,7 +142,7 @@ function helpLines(copy, command) {
     open: ["open <projects|blog|about|contact>", "open projects"],
     ls: ["ls [projects|blog]", "ls projects"],
     cat: ["cat <path>", "cat projects/openbbq"],
-    lang: ["lang <en-US|zh-CN|ja-JP>", "lang zh-CN"],
+    lang: ["lang <en-US|zh-CN>", "lang zh-CN"],
     theme: ["theme <dark|light>", "theme dark"],
     history: ["history"],
     status: ["status"],
@@ -176,27 +187,43 @@ function aboutLines(copy, portfolio, locale) {
 }
 
 function projectListLines(copy, projects, locale) {
+  const groups = [
+    ["creator", copy.createdProjects],
+    ["contributor", copy.contributedProjects],
+  ];
   return [
     text(copy.projectsTitle, "heading"),
     blank(),
-    ...projects.map((project, index) =>
-      pair(
-        `[${String(index + 1).padStart(2, "0")}]`,
-        `${localize(project.title, locale)} · ${project.year} — ${localize(project.summary, locale)}`,
-        "normal",
-        "",
-        true,
-      ),
-    ),
+    ...groups.flatMap(([relation, label], groupIndex) => {
+      const entries = projects
+        .map((project, index) => ({ project, index }))
+        .filter(({ project }) => (project.relation ?? "creator") === relation);
+      if (entries.length === 0) return [];
+      return [
+        text(label, "section"),
+        ...entries.map(({ project, index }) =>
+          pair(
+            `[${String(index + 1).padStart(2, "0")}]`,
+            `${localize(project.title, locale)} · ${project.year} — ${localize(project.summary, locale)}`,
+            "normal",
+            "",
+            true,
+          ),
+        ),
+        ...(groupIndex < groups.length - 1 ? [blank()] : []),
+      ];
+    }),
     blank(),
     text(copy.projectTip, "muted"),
   ];
 }
 
-function projectDetailLines(project, locale) {
+function projectDetailLines(copy, project, locale) {
   const paragraphs = asParagraphs(localize(project.detail, locale));
+  const relation = project.relation ?? "creator";
   return [
     text(`${localize(project.title, locale)} · ${project.year}`, "heading"),
+    pair(copy.projectRole, copy.projectRoles[relation], "muted"),
     pair("status", localize(project.status, locale), "accent"),
     pair("stack", project.stack.join(" · ")),
     ...(project.license ? [pair("license", project.license)] : []),
@@ -254,7 +281,7 @@ function routeEntry(portfolio, locale) {
   if (handlers[route]) return { id: `route-${route}`, command: `open ${route}`, lines: handlers[route]() };
 
   const project = portfolio.projects.find((item) => `projects/${item.slug}` === route);
-  if (project) return { id: `route-${route}`, command: `project ${project.slug}`, lines: projectDetailLines(project, locale) };
+  if (project) return { id: `route-${route}`, command: `project ${project.slug}`, lines: projectDetailLines(copy, project, locale) };
   return null;
 }
 
@@ -437,7 +464,7 @@ export function App() {
         return;
       }
       window.history.replaceState(null, "", `#projects/${project.slug}`);
-      appendEntry(trimmed, projectDetailLines(project, locale));
+      appendEntry(trimmed, projectDetailLines(copy, project, locale));
       return;
     }
 
@@ -526,7 +553,7 @@ export function App() {
       if (project) {
         markVisited("projects");
         window.history.replaceState(null, "", `#projects/${project.slug}`);
-        appendEntry(trimmed, projectDetailLines(project, locale));
+        appendEntry(trimmed, projectDetailLines(copy, project, locale));
         return;
       }
       const post = posts.find((item) => `blog/${item.slug}` === path);

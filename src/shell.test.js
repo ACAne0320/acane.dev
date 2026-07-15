@@ -16,12 +16,13 @@ test("tokenize preserves quoted arguments", () => {
 
 test("localized command aliases map to canonical commands", () => {
   assert.equal(canonicalCommand("项目"), "project");
-  assert.equal(canonicalCommand("ヘルプ"), "help");
+  assert.equal(canonicalCommand("帮助"), "help");
 });
 
 test("locale aliases resolve to supported locale ids", () => {
   assert.equal(canonicalLocale("中文"), "zh-CN");
-  assert.equal(canonicalLocale("ja"), "ja-JP");
+  assert.equal(canonicalLocale("en"), "en-US");
+  assert.equal(canonicalLocale("ja"), null);
 });
 
 test("Tab completion includes command arguments", () => {

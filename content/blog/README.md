@@ -26,15 +26,14 @@ excerpt: "显示在 blog 列表中的一句简介。"
 
 ## 可选翻译
 
-不需要为了发布而补齐三种语言。需要翻译时，可以保留中文平铺文件，并添加：
+不需要为了发布而补齐两种语言。需要翻译时，可以保留中文平铺文件，并添加：
 
 ```text
 content/blog/my-article.md
 content/blog/my-article/en-US.md
-content/blog/my-article/ja-JP.md
 ```
 
-也可以把所有语言都放在目录中，包括 `zh-CN.md`。同一 slug 的语言文件必须使用相同 `date`。当当前界面语言没有对应文章时，回退顺序是 `en-US`、`zh-CN`、`ja-JP`。
+也可以把所有语言都放在目录中，包括 `zh-CN.md`。同一 slug 的语言文件必须使用相同 `date`。当当前界面语言没有对应文章时，回退顺序是 `en-US`、`zh-CN`。
 
 ## 图片与 Markdown
 

@@ -255,6 +255,20 @@ input {
   min-height: 0.82em;
 }
 
+.terminal-cat {
+  display: flex;
+  width: max-content;
+  flex-direction: column;
+  color: var(--accent);
+  line-height: 1.25;
+  white-space: pre;
+  user-select: none;
+}
+
+.terminal-cat span:nth-child(2) {
+  color: var(--heading);
+}
+
 .terminal-pair {
   display: grid;
   grid-template-columns: minmax(12ch, 20ch) minmax(0, 1fr);

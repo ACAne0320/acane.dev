@@ -13,7 +13,18 @@ test("the editable portfolio JSON matches the runtime schema", async () => {
 test("portfolio validation rejects duplicate slugs", () => {
   const data = {
     profile: { prompt: {}, about: {}, contact: [] },
-    projects: [{ slug: "same" }, { slug: "same" }],
+    projects: [
+      { slug: "same", relation: "creator" },
+      { slug: "same", relation: "creator" },
+    ],
   };
   assert.throws(() => validatePortfolioContent(data), /duplicate slug/);
+});
+
+test("portfolio validation requires an explicit project relation", () => {
+  const data = {
+    profile: { prompt: {}, about: {}, contact: [] },
+    projects: [{ slug: "project", relation: "viewer" }],
+  };
+  assert.throws(() => validatePortfolioContent(data), /creator or contributor/);
 });
