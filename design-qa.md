@@ -46,3 +46,37 @@ The original concept mock used a larger type scale and a pure-black background. 
 - P3: if original backups of the R2-only screenshots become available, copy them into `public/blog-assets/<slug>/` and replace the external URLs. This is a content recovery task, not a code or layout blocker.
 
 final result: passed
+
+---
+
+# Selected Icon Design QA
+
+- Source visual truth: `public/icon-source.png`.
+- Browser-rendered implementation screenshot: `references/icon-browser-crop.png`.
+- Focused side-by-side comparison: `references/icon-qa-comparison.png`.
+- Viewport and state: Dia desktop browser on macOS, `http://localhost:4173/`, home route, selected sidebar tab.
+- Full-view comparison evidence: the terminal page remains visually unchanged from the passed release captures above; this change is limited to document-head metadata and static icon assets.
+- Focused region comparison evidence: the selected tab preserves the warm ivory background, aubergine modular cat strokes, orange `>` / `_` expression, open silhouette, and compact proportions at browser-tab size.
+
+## Findings
+
+No actionable P0, P1, or P2 differences remain.
+
+At favicon size, the separated ear, cheek, and chin strokes remain recognizable and the terminal expression is still legible. Browser antialiasing softens the narrow gaps slightly, which is expected for a raster favicon and does not alter the mark.
+
+## Required fidelity surfaces
+
+- Fonts and typography: not applicable to the image asset; the existing page typography is unchanged.
+- Spacing and layout rhythm: the mark remains optically centered with sufficient ivory padding and does not crowd the browser-tab container.
+- Colors and visual tokens: the rendered favicon retains the selected ivory, aubergine, and orange palette.
+- Image quality and asset fidelity: the 1254px source is retained, with dedicated 256px ICO, 32px PNG, and 180px Apple Touch Icon outputs. All resources return HTTP 200 with the correct image content types.
+- Copy and content: page title and site copy are unchanged.
+
+## Verification
+
+- All 15 automated tests pass.
+- The production Vite build succeeds.
+- Browser-visible selected-tab icon checked from the running local site.
+- The served HTML includes `/favicon.ico`, `/favicon-32.png`, and `/apple-touch-icon.png`.
+
+final result: passed

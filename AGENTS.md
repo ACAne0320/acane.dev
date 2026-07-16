@@ -18,3 +18,4 @@ When implementing from a selected generated mock, treat that image as the source
 - Blog posts live in `content/blog/<slug>/<locale>.md`; the blog index and completion paths must derive from that directory. Render Markdown as React elements from lexer tokens and never inject generated HTML.
 - A new Chinese post may be published as one file at `content/blog/<slug>.md`. Translations remain optional in `content/blog/<slug>/<locale>.md`.
 - Keep the app deployable as a static Vite site on Vercel and Cloudflare Workers. Do not introduce a required server runtime, filesystem API, database, or server-side Markdown rendering.
+- Use the selected modular terminal-cat icon: an open cat silhouette assembled from deep-aubergine strokes on warm ivory, with orange `>` and `_` eyes and no nose or mouth.
