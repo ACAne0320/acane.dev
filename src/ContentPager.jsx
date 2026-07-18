@@ -35,6 +35,7 @@ export function ContentPager({ copy, locale, onExit, post }) {
       const viewport = viewportRef.current;
       if (!viewport) return;
       const page = Math.max(160, viewport.clientHeight * 0.82);
+      const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
       const key = event.key.toLowerCase();
 
       if (key === "q" || event.key === "Escape") {
@@ -42,22 +43,22 @@ export function ContentPager({ copy, locale, onExit, post }) {
         onExit();
       } else if (key === "j" || event.key === "ArrowDown") {
         event.preventDefault();
-        viewport.scrollBy({ top: 56, behavior: "smooth" });
+        viewport.scrollBy({ top: 56, behavior });
       } else if (key === "k" || event.key === "ArrowUp") {
         event.preventDefault();
-        viewport.scrollBy({ top: -56, behavior: "smooth" });
+        viewport.scrollBy({ top: -56, behavior });
       } else if (event.key === "PageDown" || event.key === " ") {
         event.preventDefault();
-        viewport.scrollBy({ top: page, behavior: "smooth" });
+        viewport.scrollBy({ top: page, behavior });
       } else if (event.key === "PageUp") {
         event.preventDefault();
-        viewport.scrollBy({ top: -page, behavior: "smooth" });
+        viewport.scrollBy({ top: -page, behavior });
       } else if (event.key === "Home") {
         event.preventDefault();
-        viewport.scrollTo({ top: 0, behavior: "smooth" });
+        viewport.scrollTo({ top: 0, behavior });
       } else if (event.key === "End") {
         event.preventDefault();
-        viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
+        viewport.scrollTo({ top: viewport.scrollHeight, behavior });
       }
     };
 

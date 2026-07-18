@@ -1,23 +1,39 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="诗浓（ACAne0320）的终端交互式个人主页：AI Agent、开源、CLI 工具与媒体工作流。"
     />
     <meta name="theme-color" content="#1e1e2e" />
+    <script src="/init.js"></script>
+    <link rel="canonical" href="https://acane.dev/" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://acane.dev/" />
     <meta property="og:title" content="诗浓的小角落 — acane.dev" />
     <meta property="og:description" content="诗浓的终端主页、项目与 Markdown 博客。" />
+    <meta property="og:image" content="https://acane.dev/apple-touch-icon.png" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="诗浓的小角落 — acane.dev" />
+    <meta name="twitter:description" content="诗浓的终端主页、项目与 Markdown 博客。" />
+    <meta name="twitter:image" content="https://acane.dev/apple-touch-icon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/fonts/maple-mono-nf-cn/result.css" />
     <title>诗浓的小角落 — acane.dev</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="margin: 2em; color: #cdd6f4; font-family: monospace">
+        这是一个终端风格的交互式主页，需要启用 JavaScript 才能运行。<br />
+        This is a terminal-style interactive homepage and requires JavaScript to run.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

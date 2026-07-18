@@ -18,11 +18,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm test && vite build",
+    "build": "npm test && vite build && node scripts/prerender-blog.mjs",
     "preview": "vite preview",
     "test": "node --test src/*.test.js",
     "check": "npm run build && wrangler deploy --dry-run",
     "content:import-legacy": "node scripts/import-legacy-blog.mjs",
+    "fonts:split": "cn-font-split run -i font-source/MapleMono-NF-CN-Regular.ttf -o public/fonts/maple-mono-nf-cn --css.fontFamily \"Maple Mono NF CN\" --css.fontDisplay swap --css.compress true -l true --testHtml false -r false",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "5.0.4",
     "cheerio": "^1.2.0",
+    "cn-font-split": "^7.4.3",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2",
     "vite": "6.4.2",

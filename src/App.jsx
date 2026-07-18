@@ -356,6 +356,7 @@ export function App() {
 
   useEffect(() => {
     writeStored(THEME_KEY, theme);
+    document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1e1e2e" : "#eff1f5");
   }, [theme]);
 
@@ -722,7 +723,6 @@ export function App() {
   return (
     <main
       className={`terminal${readerPost ? " terminal-reader-mode" : ""}`}
-      data-theme={theme}
       onPointerUp={refocusTerminal}
       ref={scrollRef}
       aria-busy={!portfolio}

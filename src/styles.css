@@ -1,18 +1,32 @@
-@font-face {
-  font-family: "Maple Mono NF CN";
-  src:
-    local("Maple Mono NF CN"),
-    url("/fonts/MapleMono-NF-CN-Regular.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
+  --background: #1e1e2e;
+  --foreground: #cdd6f4;
+  --muted: #9399b2;
+  --faint: #6c7086;
+  --accent: #a6e3a1;
+  --accent-secondary: #89b4fa;
+  --heading: #f5e0dc;
+  --section: #f9e2af;
+  --error: #f38ba8;
+  --selection: #45475a;
   font-family: "Maple Mono NF CN", "SFMono-Regular", Consolas, monospace;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: geometricPrecision;
+}
+
+:root[data-theme="light"] {
+  --background: #eff1f5;
+  --foreground: #4c4f69;
+  --muted: #6c6f85;
+  --faint: #9ca0b0;
+  --accent: #3f7f56;
+  --accent-secondary: #1e66f5;
+  --heading: #8839ef;
+  --section: #9a5b13;
+  --error: #d20f39;
+  --selection: #ccd0da;
+  color-scheme: light;
 }
 
 * {
@@ -31,7 +45,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow: hidden;
-  background: #1e1e2e;
+  background: var(--background);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -42,16 +56,6 @@ input {
 }
 
 .terminal {
-  --background: #1e1e2e;
-  --foreground: #cdd6f4;
-  --muted: #9399b2;
-  --faint: #6c7086;
-  --accent: #a6e3a1;
-  --accent-secondary: #89b4fa;
-  --heading: #f5e0dc;
-  --section: #f9e2af;
-  --error: #f38ba8;
-  --selection: #45475a;
   width: 100%;
   height: 100dvh;
   overflow-x: hidden;
@@ -66,20 +70,6 @@ input {
   letter-spacing: 0.005em;
   scrollbar-color: var(--faint) transparent;
   scrollbar-width: thin;
-}
-
-.terminal[data-theme="light"] {
-  --background: #eff1f5;
-  --foreground: #4c4f69;
-  --muted: #6c6f85;
-  --faint: #9ca0b0;
-  --accent: #3f7f56;
-  --accent-secondary: #1e66f5;
-  --heading: #8839ef;
-  --section: #9a5b13;
-  --error: #d20f39;
-  --selection: #ccd0da;
-  color-scheme: light;
 }
 
 .terminal-reader-mode {

@@ -44,7 +44,7 @@ export function validatePortfolioContent(data) {
 
 export async function loadPortfolioContent() {
   const url = `${import.meta.env.BASE_URL}${CONTENT_PATH}`;
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url);
   if (!response.ok) throw new Error(`GET ${url} returned ${response.status}`);
   const portfolio = validatePortfolioContent(await response.json());
   const { getBlogPosts } = await import("./blog.js");
