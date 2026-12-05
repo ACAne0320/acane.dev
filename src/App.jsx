@@ -162,7 +162,7 @@ function helpLines(copy, command) {
     ];
   }
 
-  const portfolioCommands = ["about", "project", "blog", "contact"];
+  const portfolioCommands = ["about", "project", "blog", "contact", "open"];
   const shellCommands = ["ls", "cat", "lang", "theme", "history", "status", "pwd", "date", "clear", "help"];
   return [
     text(copy.commands, "heading"),
