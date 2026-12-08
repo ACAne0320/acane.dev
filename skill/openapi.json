@@ -1,0 +1,2976 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "acane.dev API",
+    "version": "1.0.0",
+    "description": "Publishing API for acane.dev. Reads are public; writes need `Authorization: Bearer <API_TOKEN>` or a console session. Errors are always `{error: {code, message}}`; `message` is written so it can be relayed to the owner as-is. How a bot should use this API is described in /skill/acane-dev/SKILL.md."
+  },
+  "servers": [
+    {
+      "url": "https://acane.dev"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/timeline": {
+      "get": {
+        "summary": "Home timeline: notes, posts, listen, watch and grouped gallery images, newest first.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/before"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TimelineItem"
+                      }
+                    },
+                    "next_cursor": {
+                      "$ref": "#/components/schemas/Cursor"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/notes": {
+      "get": {
+        "summary": "Notes (随笔), newest first.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/before"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/NotePage"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Publish a note.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "body_zh"
+                ],
+                "properties": {
+                  "body_zh": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "description": "Markdown."
+                  },
+                  "body_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 5000
+                  },
+                  "image_ids": {
+                    "type": "array",
+                    "maxItems": 9,
+                    "items": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "description": "Ids from POST /api/v1/images."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Note"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/notes/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "summary": "One note.",
+        "security": [],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/NoteDetail"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Edit a note. Send only the fields to change; null clears an optional field.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "body_zh": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "body_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 5000
+                  },
+                  "image_ids": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 9,
+                    "items": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Note"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a note.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/images": {
+      "post": {
+        "summary": "Upload an image to attach to a note. Metadata (EXIF, GPS, XMP, text chunks) is stripped.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ImageUpload"
+        },
+        "responses": {
+          "201": {
+            "description": "Stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "image"
+                  ],
+                  "properties": {
+                    "image": {
+                      "$ref": "#/components/schemas/Image"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/listen": {
+      "get": {
+        "summary": "Every song (在听), newest first: the site player's playlist.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/before"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ListenPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a song (在听). Title, channel and cover are filled in from YouTube.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "YouTube or YouTube Music video link."
+                  },
+                  "track": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Song title, for display and lyrics. Leave out to guess it from the YouTube title."
+                  },
+                  "artist": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Artist, for display and lyrics. Leave out to guess it from the YouTube title and channel."
+                  },
+                  "comment_zh": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "comment_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Listen"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/listen/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "patch": {
+        "summary": "Edit a listen entry.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "track": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Song title, for display and lyrics. Leave out to guess it from the YouTube title."
+                  },
+                  "artist": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Artist, for display and lyrics. Leave out to guess it from the YouTube title and channel."
+                  },
+                  "comment_zh": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "comment_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Listen"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a listen entry.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/listen/{id}/lyrics": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "summary": "Lyrics for a song, from LRCLIB (looked up once by track and artist, then kept).",
+        "security": [],
+        "parameters": [
+          {
+            "name": "duration",
+            "in": "query",
+            "description": "Length of the video in seconds; picks the recording whose timings match.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lyrics"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/watch": {
+      "post": {
+        "summary": "Add a show or film (在看). The cover is downloaded into the site's storage.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title_zh",
+                  "url"
+                ],
+                "properties": {
+                  "title_zh": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "title_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "season": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 99,
+                    "description": "Season number, e.g. 2. Omit for films."
+                  },
+                  "episode": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9999,
+                    "description": "Episode the owner is on, e.g. 9."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "https only."
+                  },
+                  "cover_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri",
+                    "description": "Public https image, at most 5MB."
+                  },
+                  "comment_zh": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "comment_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Watch"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/watch/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "patch": {
+        "summary": "Edit a watch entry.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "title_zh": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "title_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "season": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 99,
+                    "description": "Season number, e.g. 2. Omit for films."
+                  },
+                  "episode": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9999,
+                    "description": "Episode the owner is on, e.g. 9."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "cover_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  },
+                  "comment_zh": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "comment_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Watch"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a watch entry.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/now": {
+      "get": {
+        "summary": "Status plus what is playing, being watched and played right now.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Now"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/status": {
+      "put": {
+        "summary": "Set the status (replaces any previous one).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "emoji",
+                  "text_zh"
+                ],
+                "properties": {
+                  "emoji": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "text_zh": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "text_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120
+                  },
+                  "mood": {
+                    "$ref": "#/components/schemas/Mood"
+                  },
+                  "clear_after": {
+                    "enum": [
+                      "1h",
+                      "today",
+                      "week",
+                      null
+                    ],
+                    "description": "today = end of the day in Asia/Shanghai. Omit or null to keep it until replaced."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Status"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Add the English text to the current status.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text_en"
+                ],
+                "properties": {
+                  "text_en": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Status"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Clear the status.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Status"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/gallery": {
+      "get": {
+        "summary": "Shino gallery, newest first.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/before"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GalleryItem"
+                      }
+                    },
+                    "next_cursor": {
+                      "$ref": "#/components/schemas/Cursor"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload a Shino image. `category` is required.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "category"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PNG, JPEG, WebP or GIF, at most 10MB."
+                  },
+                  "category": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "caption_zh": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "caption_en": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/GalleryItem"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/gallery/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "patch": {
+        "summary": "Change a gallery image's category or caption.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "category": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "caption_zh": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "caption_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/GalleryItem"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a gallery image.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/links": {
+      "get": {
+        "summary": "Friend links (友链), in display order.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "All links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Link"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a friend link. The avatar is downloaded into the site's storage.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Link"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/links/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "patch": {
+        "summary": "Edit a friend link.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Link"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove a friend link.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/pending-translations": {
+      "get": {
+        "summary": "Everything with Chinese text but no English yet, with the PATCH that fills it in.",
+        "responses": {
+          "200": {
+            "description": "Up to 100 entries plus the status and links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id",
+                          "patch",
+                          "fields"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "note",
+                              "listen",
+                              "watch",
+                              "image",
+                              "status",
+                              "link"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "patch": {
+                            "type": "string",
+                            "examples": [
+                              "PATCH /api/v1/notes/01JF..."
+                            ]
+                          },
+                          "fields": {
+                            "type": "object",
+                            "description": "Keyed by the English field to send; each value holds the Chinese source text.",
+                            "additionalProperties": {
+                              "type": "object",
+                              "required": [
+                                "zh"
+                              ],
+                              "properties": {
+                                "zh": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/export": {
+      "get": {
+        "summary": "Everything in the database as JSON. Images are listed with their public URLs.",
+        "responses": {
+          "200": {
+            "description": "Export.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "exported_at",
+                    "version",
+                    "tables"
+                  ],
+                  "properties": {
+                    "exported_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "const": 1
+                    },
+                    "tables": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login-requests": {
+      "post": {
+        "summary": "Start a console login. Called by the browser, not by bots.",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Show `code`; keep `claim_secret` in the browser only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "claim_secret",
+                    "expires_at"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "claim_secret": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login-requests/{code}": {
+      "parameters": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "description": "The 6-digit code the console shows."
+        }
+      ],
+      "get": {
+        "summary": "Look up a login code: device, place and time to tell the owner before approving.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login-requests/{code}/approve": {
+      "parameters": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "description": "The 6-digit code the console shows."
+        }
+      ],
+      "post": {
+        "summary": "Approve a console login. Only after the owner confirmed the device and place.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login-requests/{code}/deny": {
+      "parameters": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "description": "The 6-digit code the console shows."
+        }
+      ],
+      "post": {
+        "summary": "Refuse a console login.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/claim": {
+      "post": {
+        "summary": "Browser polls this with its claim secret; on approval the response sets the session cookie.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "claim_secret"
+                ],
+                "properties": {
+                  "claim_secret": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current state of the login.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "pending",
+                        "approved",
+                        "denied",
+                        "expired"
+                      ]
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "device": {
+                      "$ref": "#/components/schemas/Device"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "summary": "The console session of this browser, or null.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "session"
+                  ],
+                  "properties": {
+                    "session": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/Session"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "summary": "List console sessions.",
+        "responses": {
+          "200": {
+            "description": "Sessions, most recently used first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Session"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "End every console session.",
+        "responses": {
+          "200": {
+            "description": "How many were ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "deleted"
+                  ],
+                  "properties": {
+                    "deleted": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "Session id from GET /auth/sessions."
+        }
+      ],
+      "delete": {
+        "summary": "End one console session.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "summary": "End the calling console session. Browser only.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The site's API_TOKEN."
+      }
+    },
+    "parameters": {
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Id"
+        }
+      },
+      "before": {
+        "name": "before",
+        "in": "query",
+        "description": "`next_cursor` from the previous page.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      }
+    },
+    "requestBodies": {
+      "ImageUpload": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "PNG, JPEG, WebP or GIF, at most 10MB."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Deleted": {
+        "description": "Deleted.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "deleted"
+              ],
+              "properties": {
+                "deleted": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Note": {
+        "description": "The note.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "note"
+              ],
+              "properties": {
+                "note": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotePage": {
+        "description": "One page.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "items",
+                "next_cursor"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Note"
+                  }
+                },
+                "next_cursor": {
+                  "$ref": "#/components/schemas/Cursor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Listen": {
+        "description": "The entry.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "listen"
+              ],
+              "properties": {
+                "listen": {
+                  "$ref": "#/components/schemas/Listen"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ListenPage": {
+        "description": "One page.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "items",
+                "next_cursor"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Listen"
+                  }
+                },
+                "next_cursor": {
+                  "$ref": "#/components/schemas/Cursor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Lyrics": {
+        "description": "The lyrics, or null when none were found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "lyrics"
+              ],
+              "properties": {
+                "lyrics": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "timed",
+                        "lines",
+                        "plain"
+                      ],
+                      "properties": {
+                        "timed": {
+                          "type": "boolean",
+                          "description": "True when `lines` carry timings that match this video."
+                        },
+                        "lines": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "time",
+                              "text"
+                            ],
+                            "properties": {
+                              "time": {
+                                "type": "number",
+                                "description": "Seconds from the start."
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "plain": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Watch": {
+        "description": "The entry.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "watch"
+              ],
+              "properties": {
+                "watch": {
+                  "$ref": "#/components/schemas/Watch"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GalleryItem": {
+        "description": "The item.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "item"
+              ],
+              "properties": {
+                "item": {
+                  "$ref": "#/components/schemas/GalleryItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Status": {
+        "description": "The status, or null when none is set.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Status"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Link": {
+        "description": "The link.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "link"
+              ],
+              "properties": {
+                "link": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NoteDetail": {
+        "description": "The note, with the next older and newer notes for navigation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "note",
+                "older",
+                "newer"
+              ],
+              "properties": {
+                "note": {
+                  "$ref": "#/components/schemas/Note"
+                },
+                "older": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "excerpt_zh",
+                        "excerpt_en"
+                      ],
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/Id"
+                        },
+                        "excerpt_zh": {
+                          "type": "string"
+                        },
+                        "excerpt_en": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "newer": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "excerpt_zh",
+                        "excerpt_en"
+                      ],
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/Id"
+                        },
+                        "excerpt_zh": {
+                          "type": "string"
+                        },
+                        "excerpt_en": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "LoginRequest": {
+        "description": "The login request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LoginRequest"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+        "description": "ULID."
+      },
+      "Cursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Pass as `before` to get the next page; null on the last page."
+      },
+      "Category": {
+        "enum": [
+          "illustration",
+          "reference"
+        ],
+        "description": "illustration = 立绘, reference = 设定图."
+      },
+      "Mood": {
+        "enum": [
+          "default",
+          "smile",
+          "shy",
+          "fidget",
+          null
+        ],
+        "description": "Which Shino expression the home avatar shows."
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "validation_failed",
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "method_not_allowed",
+                  "payload_too_large",
+                  "unsupported_media_type",
+                  "remote_image_failed",
+                  "rate_limited",
+                  "internal",
+                  "too_many_login_requests",
+                  "login_request_closed",
+                  "busy"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Per-field problems for validation_failed."
+              }
+            }
+          }
+        }
+      },
+      "Image": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        }
+      },
+      "EntryBase": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Note": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EntryBase"
+          }
+        ],
+        "required": [
+          "body_zh",
+          "body_en",
+          "images"
+        ],
+        "properties": {
+          "kind": {
+            "const": "note"
+          },
+          "body_zh": {
+            "type": "string"
+          },
+          "body_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Image"
+            }
+          }
+        }
+      },
+      "Listen": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EntryBase"
+          }
+        ],
+        "required": [
+          "video_id",
+          "url",
+          "embed_url",
+          "title",
+          "channel",
+          "track",
+          "artist",
+          "cover_url",
+          "enriched",
+          "comment_zh",
+          "comment_en"
+        ],
+        "properties": {
+          "kind": {
+            "const": "listen"
+          },
+          "video_id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "embed_url": {
+            "type": "string",
+            "description": "youtube-nocookie embed."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "channel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "track": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Song title: as set on the entry, else guessed from the YouTube title."
+          },
+          "artist": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Artist: as set on the entry, else guessed from the YouTube title and channel."
+          },
+          "cover_url": {
+            "type": "string"
+          },
+          "enriched": {
+            "type": "boolean",
+            "description": "False until YouTube metadata has been fetched; retried automatically."
+          },
+          "comment_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "comment_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Watch": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EntryBase"
+          }
+        ],
+        "required": [
+          "title_zh",
+          "title_en",
+          "season",
+          "episode",
+          "url",
+          "cover",
+          "comment_zh",
+          "comment_en"
+        ],
+        "properties": {
+          "kind": {
+            "const": "watch"
+          },
+          "title_zh": {
+            "type": "string"
+          },
+          "title_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "season": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Season number; null for films and one-season shows."
+          },
+          "episode": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The episode the owner is on. Shown with season as S2E9."
+          },
+          "url": {
+            "type": "string"
+          },
+          "cover": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comment_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "comment_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GalleryItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EntryBase"
+          }
+        ],
+        "required": [
+          "category",
+          "image",
+          "caption_zh",
+          "caption_en"
+        ],
+        "properties": {
+          "kind": {
+            "const": "image"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "image": {
+            "$ref": "#/components/schemas/Image"
+          },
+          "caption_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caption_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ImageGroup": {
+        "type": "object",
+        "description": "Gallery images of one category uploaded within 30 minutes of each other.",
+        "required": [
+          "kind",
+          "id",
+          "category",
+          "created_at",
+          "items"
+        ],
+        "properties": {
+          "kind": {
+            "const": "images"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "category": {
+            "enum": [
+              "illustration",
+              "reference"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GalleryItem"
+            }
+          }
+        }
+      },
+      "Post": {
+        "type": "object",
+        "description": "Blog article from the repository.",
+        "required": [
+          "kind",
+          "id",
+          "slug",
+          "path",
+          "created_at",
+          "title_zh",
+          "title_en",
+          "excerpt_zh",
+          "excerpt_en"
+        ],
+        "properties": {
+          "kind": {
+            "const": "post"
+          },
+          "id": {
+            "type": "string",
+            "examples": [
+              "post:try_open_source"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excerpt_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excerpt_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TimelineItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Note"
+          },
+          {
+            "$ref": "#/components/schemas/Listen"
+          },
+          {
+            "$ref": "#/components/schemas/Watch"
+          },
+          {
+            "$ref": "#/components/schemas/ImageGroup"
+          },
+          {
+            "$ref": "#/components/schemas/Post"
+          }
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "emoji",
+          "text_zh",
+          "text_en",
+          "mood",
+          "set_at",
+          "expires_at"
+        ],
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "text_zh": {
+            "type": "string"
+          },
+          "text_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mood": {
+            "enum": [
+              "default",
+              "smile",
+              "shy",
+              "fidget"
+            ]
+          },
+          "set_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "Now": {
+        "type": "object",
+        "required": [
+          "status",
+          "listening",
+          "watching",
+          "playing"
+        ],
+        "properties": {
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Status"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listening": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Listen"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "watching": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Watch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playing": {
+            "type": "object",
+            "required": [
+              "now_playing",
+              "recent"
+            ],
+            "properties": {
+              "now_playing": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "appid",
+                      "name",
+                      "url"
+                    ],
+                    "properties": {
+                      "appid": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The game running on Steam right now (checked at most every 5 minutes); null when not playing or Steam is not connected."
+              },
+              "recent": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "appid",
+                    "name",
+                    "playtime_2weeks_minutes",
+                    "url"
+                  ],
+                  "properties": {
+                    "appid": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "playtime_2weeks_minutes": {
+                      "type": "integer"
+                    },
+                    "icon_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "Games played in the last two weeks, synced from Steam once a day; empty until Steam is connected."
+              }
+            }
+          }
+        }
+      },
+      "LinkInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "https only."
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Public https image, at most 5MB; null removes it."
+          },
+          "desc_zh": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "desc_en": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "sort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1000,
+            "maximum": 1000,
+            "description": "Lower comes first. Default 0."
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "url",
+          "avatar",
+          "desc_zh",
+          "desc_en",
+          "sort",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "avatar": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "desc_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "desc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sort": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LinkPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "https only."
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Public https image, at most 5MB; null removes it."
+          },
+          "desc_zh": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "desc_en": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "sort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1000,
+            "maximum": 1000,
+            "description": "Lower comes first. Default 0."
+          }
+        },
+        "minProperties": 1
+      },
+      "Device": {
+        "type": "object",
+        "description": "The browser that asked to log in, as the site saw it.",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Mac · Safari · Tokyo, JP",
+            "description": "Ready to show the owner."
+          },
+          "os": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO country code."
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_agent": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "code",
+          "state",
+          "device",
+          "created_at",
+          "expires_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "approved",
+              "denied",
+              "claimed",
+              "expired"
+            ]
+          },
+          "device": {
+            "$ref": "#/components/schemas/Device"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "created_at",
+          "last_used_at",
+          "expires_at",
+          "current"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device": {
+            "$ref": "#/components/schemas/Device"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "The session making this request."
+          }
+        }
+      }
+    }
+  }
+}

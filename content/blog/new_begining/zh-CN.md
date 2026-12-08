@@ -39,6 +39,6 @@ Keep calm and carry on!
 
 最后送大家正好听到的一首歌的一段歌词：
 
-![image-20231028224348327](/blog-assets/new_begining/image-20231028224348327.png)
+![image-20231028224348327](https://r2.acane.dev/docs/imgs/new_begining/image-20231028224348327.png)
 
 > 只能由我自己来踏出这一步，不能在水边傻傻等待明天到来。

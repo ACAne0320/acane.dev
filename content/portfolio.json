@@ -1,0 +1,426 @@
+{
+  "profile": {
+    "name": {
+      "zh-CN": "诗浓",
+      "en-US": "Shino"
+    },
+    "handle": "ACAne0320",
+    "greeting": {
+      "zh-CN": "你好，我是诗浓。",
+      "en-US": "Hi, I'm Shino."
+    },
+    "headline": {
+      "zh-CN": "在和字幕、Agent，还有自己的拖延症打交道。",
+      "en-US": "Wrestling with subtitles, agents, and my own procrastination."
+    },
+    "description": {
+      "zh-CN": "诗浓的个人站：实时字幕、AI Agent 和桌面应用，还有随笔、在听和在看。",
+      "en-US": "Shino's personal site: live subtitles, AI agents and desktop apps, plus notes, music and shows."
+    },
+    "focus": [
+      "ASR",
+      "Translation",
+      "AI Agents",
+      "Desktop",
+      "Open Source"
+    ],
+    "prompt": {
+      "user": "shino",
+      "host": "acane.dev",
+      "path": "~"
+    },
+    "about": {
+      "lead": {
+        "zh-CN": "你好呀～我叫诗浓（Shino），目前主要关注 AI Agent、实时字幕（ASR / 翻译）与应用开发。",
+        "en-US": "Hi, I'm Shino (ACAne0320). I work mainly on AI agents, live subtitles (ASR and translation), and desktop apps."
+      },
+      "building": ["tomoru", "openbbq"],
+      "contributing": ["mygo", "penguin-harness", "dify", "memobase"]
+    },
+    "contact": [
+      {
+        "label": "email",
+        "value": "nyaashino@gmail.com",
+        "href": "mailto:nyaashino@gmail.com",
+        "tone": "accent"
+      },
+      {
+        "label": "github",
+        "value": "github.com/ACAne0320",
+        "href": "https://github.com/ACAne0320",
+        "tone": "accent"
+      },
+      {
+        "label": "x",
+        "value": "x.com/ACAne0320",
+        "href": "https://x.com/ACAne0320",
+        "tone": "accent"
+      },
+      {
+        "label": "bilibili",
+        "value": "space.bilibili.com/7964710",
+        "href": "https://space.bilibili.com/7964710",
+        "tone": "accent"
+      },
+      {
+        "label": "steam",
+        "value": "steamcommunity.com/id/nyaashino",
+        "href": "https://steamcommunity.com/id/nyaashino/",
+        "tone": "accent"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "slug": "tomoru",
+      "relation": "creator",
+      "title": "Tomoru",
+      "year": "2026",
+      "status": {
+        "en-US": "active",
+        "zh-CN": "活跃开发"
+      },
+      "stack": [
+        "Go",
+        "MyGo",
+        "ASR",
+        "Translation",
+        "Desktop"
+      ],
+      "license": "GPL-3.0-or-later",
+      "url": "https://github.com/ACAne0320/Tomoru",
+      "summary": {
+        "en-US": "Live bilingual subtitles for anything your computer plays.",
+        "zh-CN": "给电脑上播放的任何内容配上实时双语字幕。"
+      },
+      "detail": {
+        "en-US": [
+          "Tomoru listens to the sound your computer plays, recognizes the speech, and shows live bilingual subtitles over videos, streams, games, and meetings.",
+          "Recognition and translation can run fully offline on your machine or through cloud services, and scene glossaries keep names and terms consistent from scene to scene.",
+          "It ships on macOS, Windows, and Linux as a single Go binary built on MyGo, and updates itself after the first download."
+        ],
+        "zh-CN": [
+          "Tomoru 直接监听电脑播放的声音，识别语音，并把双语字幕实时叠加在视频、直播、游戏与会议画面上。",
+          "语音识别与翻译都可以完全离线运行，也可以改用云端服务；场景词汇表让名字与术语在同一个场景里始终一致。",
+          "以基于 MyGo 的单个 Go 二进制发布，覆盖 macOS、Windows 与 Linux，首次下载之后自动更新。"
+        ]
+      }
+    },
+    {
+      "slug": "openbbq",
+      "relation": "creator",
+      "title": "OpenBBQ",
+      "year": "2026",
+      "status": {
+        "en-US": "active",
+        "zh-CN": "活跃开发"
+      },
+      "stack": [
+        "Python",
+        "FFmpeg",
+        "whisper.cpp",
+        "CLI",
+        "Agents"
+      ],
+      "license": "Apache-2.0",
+      "url": "https://github.com/ACAne0320/OpenBBQ",
+      "summary": {
+        "en-US": "An agent-driven CLI for video translation and subtitle production.",
+        "zh-CN": "给 Agent 用的视频翻译与字幕制作 CLI。"
+      },
+      "detail": {
+        "en-US": [
+          "A composable workflow for downloading media, transcribing audio, segmenting, translating, reviewing, exporting, and burning subtitles.",
+          "It keeps intermediate artifacts explicit so long-running jobs can be inspected, resumed, and handed to an agent."
+        ],
+        "zh-CN": [
+          "将媒体下载、音频转写、分段、翻译、审校、导出与字幕烧录组织成可组合工作流。",
+          "中间产物保持明确，使长任务可以被检查、恢复，并交由 Agent 接续。"
+        ]
+      }
+    },
+    {
+      "slug": "yui",
+      "relation": "creator",
+      "title": "Yui",
+      "year": "2026",
+      "status": {
+        "en-US": "released",
+        "zh-CN": "已发布"
+      },
+      "stack": [
+        "TypeScript",
+        "Electron",
+        "Local-first",
+        "Agents"
+      ],
+      "license": "MIT",
+      "url": "https://github.com/ACAne0320/Yui",
+      "summary": {
+        "en-US": "A warm, local-first desktop AI chat client that keeps your data on your own computer.",
+        "zh-CN": "一个温暖、本地优先的桌面 AI 聊天客户端，数据都留在你自己的电脑里。"
+      },
+      "detail": {
+        "en-US": [
+          "Yui is an Electron app built around a quiet desktop window: local data, durable memory, and extensions that stay under the user's control.",
+          "The project explores what a personal agent feels like when privacy and ownership are defaults rather than add-ons."
+        ],
+        "zh-CN": [
+          "Yui 是一个基于 Electron 的应用，围绕安静的桌面窗口展开：本地数据、持久记忆，以及始终由用户掌控的扩展。",
+          "它探索的是：当隐私与数据所有权成为默认条件时，个人 Agent 应该是什么样子。"
+        ]
+      }
+    },
+    {
+      "slug": "syncless-cli",
+      "relation": "creator",
+      "title": "syncless-cli",
+      "year": "2026",
+      "status": {
+        "en-US": "released",
+        "zh-CN": "已发布"
+      },
+      "stack": [
+        "TypeScript",
+        "Node.js",
+        "CLI",
+        "JSON"
+      ],
+      "license": "MIT",
+      "url": "https://github.com/ACAne0320/syncless-cli",
+      "summary": {
+        "en-US": "A command-line wrapper for the official Syncless APIs, easy to script and easy for agents to call.",
+        "zh-CN": "给官方 Syncless API 做的命令行封装，方便写脚本，也方便 Agent 调用。"
+      },
+      "detail": {
+        "en-US": [
+          "Provides authentication and project, task, and user operations from a predictable command-line interface.",
+          "Machine-readable JSON output makes the same commands practical for people, scripts, and agents."
+        ],
+        "zh-CN": [
+          "通过可预测的命令行界面提供认证，以及项目、任务与用户操作。",
+          "机器可读的 JSON 输出，让同一组命令可以同时服务于人、脚本与 Agent。"
+        ]
+      }
+    },
+    {
+      "slug": "ncmp",
+      "relation": "creator",
+      "title": "ncmp",
+      "year": "2024",
+      "status": {
+        "en-US": "released",
+        "zh-CN": "已发布"
+      },
+      "stack": [
+        "Python",
+        "GitHub Actions",
+        "Notifications"
+      ],
+      "license": "MIT",
+      "url": "https://github.com/ACAne0320/ncmp",
+      "summary": {
+        "en-US": "Automation for NetEase Cloud Music Partner tasks, locally or through GitHub Actions.",
+        "zh-CN": "支持本地与 GitHub Actions 运行的网易云音乐合伙人任务脚本。"
+      },
+      "detail": {
+        "en-US": [
+          "ncmp automates repetitive Music Partner tasks and includes cookie-expiry notifications and refresh workflows.",
+          "It started as a small personal script and is still maintained — the longest-running project here."
+        ],
+        "zh-CN": [
+          "ncmp 自动处理重复的音乐合伙人任务，并提供 Cookie 过期提醒与刷新流程。",
+          "它从一个小型个人脚本开始，至今仍在维护，也是这儿持续最久的项目。"
+        ]
+      }
+    },
+    {
+      "slug": "now-playing",
+      "relation": "creator",
+      "title": "now-playing",
+      "year": "2025",
+      "status": {
+        "en-US": "released",
+        "zh-CN": "已发布"
+      },
+      "stack": [
+        "Python",
+        "FastAPI",
+        "SVG",
+        "Media APIs"
+      ],
+      "url": "https://github.com/ACAne0320/now-playing",
+      "summary": {
+        "en-US": "Cross-platform media capture with live SVG cards for OBS and GitHub profiles.",
+        "zh-CN": "跨平台媒体状态捕获，以及面向 OBS 与 GitHub 主页的实时 SVG 卡片。"
+      },
+      "detail": {
+        "en-US": [
+          "Captures current media playback across platforms and exposes the result as lightweight, customizable SVG cards.",
+          "The same small service can power streaming overlays, profile widgets, and personal dashboards."
+        ],
+        "zh-CN": [
+          "跨平台捕获当前媒体播放状态，并将结果输出为轻量、可定制的 SVG 卡片。",
+          "同一套小型服务可用于直播覆盖层、个人主页挂件与自用仪表盘。"
+        ]
+      }
+    },
+    {
+      "slug": "dify-plugin-memobase",
+      "relation": "creator",
+      "title": "dify-plugin-memobase",
+      "year": "2025",
+      "status": {
+        "en-US": "released",
+        "zh-CN": "已发布"
+      },
+      "stack": [
+        "Python",
+        "Dify",
+        "Memobase",
+        "Agent memory"
+      ],
+      "url": "https://github.com/ACAne0320/dify-plugin-memobase",
+      "summary": {
+        "en-US": "A Dify plugin for durable user profiles, events, and memory through Memobase.",
+        "zh-CN": "通过 Memobase 为 Dify 提供用户画像、事件与持久记忆。"
+      },
+      "detail": {
+        "en-US": [
+          "Connects Dify applications to self-hosted or managed Memobase deployments.",
+          "The plugin exposes user, profile, event, and memory operations as tools that can be composed in agent workflows."
+        ],
+        "zh-CN": [
+          "将 Dify 应用连接到自托管或托管版 Memobase。",
+          "把用户、画像、事件与记忆操作暴露为工具，供 Agent 工作流组合使用。"
+        ]
+      }
+    },
+    {
+      "slug": "mygo",
+      "relation": "contributor",
+      "title": "MyGo",
+      "year": "2026",
+      "status": {
+        "en-US": "contributor",
+        "zh-CN": "持续贡献"
+      },
+      "stack": [
+        "Go",
+        "Linux",
+        "Wayland",
+        "Windows",
+        "Desktop"
+      ],
+      "url": "https://github.com/egoist/mygo",
+      "summary": {
+        "en-US": "Contributions to Linux and Wayland windowing, plus Windows desktop behavior.",
+        "zh-CN": "参与 Linux/Wayland 窗口能力与 Windows 桌面行为改进。"
+      },
+      "detail": {
+        "en-US": [
+          "A series of merged pull requests that fill in the framework's Linux side — Wayland layer-shell always-on-top and overlay windows, KWin frameless titlebars, corner radii, launch context and global shortcut plumbing — alongside smaller fixes for Windows frameless windows, macOS tray and icon handling, and selection gestures in the UI package."
+        ],
+        "zh-CN": [
+          "一系列已合并的 PR，主要补齐框架的 Linux 一侧——Wayland layer-shell 的置顶与覆盖窗口、KWin 无边框标题栏、窗口圆角、启动上下文与全局快捷键链路——另有 Windows 无边框窗口、macOS 托盘与图标处理，以及 UI 包里的选中手势。"
+        ]
+      }
+    },
+    {
+      "slug": "penguin-harness",
+      "relation": "contributor",
+      "title": "Penguin Harness",
+      "year": "2026",
+      "status": {
+        "en-US": "contributor",
+        "zh-CN": "持续贡献"
+      },
+      "stack": [
+        "TypeScript",
+        "Multi-agent",
+        "Web",
+        "Server",
+        "Docs"
+      ],
+      "url": "https://github.com/Prism-Shadow/penguin-harness",
+      "summary": {
+        "en-US": "Contributions to company mode, the framework's multi-agent organization, and the Super Agent architecture it is growing into.",
+        "zh-CN": "参与 company mode（多 Agent 组织），以及它正在长成的 Super Agent 架构。"
+      },
+      "detail": {
+        "en-US": [
+          "Works on company mode, where a team of agents runs an organization of tickets, an inbox and a handbook: cited files that read as capsules in channels and conversations, a preview that opens beside them, and the server route that reads a cited path while refusing anything outside the organization.",
+          "Also contributed the design drafts that reframe that mode as an App Center app, and fixed the smaller things around it — custom backgrounds in company channels, message lengths, and the dev environment's first-login link.",
+          "Next is growing that organization into a Super Agent architecture: decomposing open-ended goals into verifiable milestones, dispatching specialized sub-agents in parallel, standardizing deliverable contracts and shared memory between roles, and letting the company run its own retrospectives to revise role prompts, skills, and collaboration SOPs."
+        ],
+        "zh-CN": [
+          "参与 company mode——由一群 Agent 运行的组织，包含工单、收件箱与手册：频道和对话里被引用的文件以胶囊形式呈现，在旁边打开预览，以及读取被引用路径、超出组织范围时直接拒绝的服务端路由。",
+          "也提交了把这个模式重构为 App Center 应用的设计稿，并修掉周边的小问题：公司频道的自定义背景、消息长度与开发环境的首次登录链接。",
+          "接下来继续推进的，是把这套组织升级成 Super Agent 架构：把开放式目标拆成可验收的里程碑、并行调度各职能子 Agent、规范角色间的产物契约与共享记忆索引，并让组织在项目结束后自己复盘，据此更新岗位 Prompt、Skill 与协作 SOP。"
+        ]
+      }
+    },
+    {
+      "slug": "dify",
+      "relation": "contributor",
+      "title": "Dify",
+      "year": "2025",
+      "status": {
+        "en-US": "contributed",
+        "zh-CN": "已贡献"
+      },
+      "stack": [
+        "TypeScript",
+        "Python",
+        "React",
+        "AI Agents"
+      ],
+      "url": "https://github.com/langgenius/dify",
+      "summary": {
+        "en-US": "Contributions across workflow UX, tools, APIs, import/export, and platform fixes.",
+        "zh-CN": "参与工作流体验、工具、API、导入导出与平台问题修复。"
+      },
+      "detail": {
+        "en-US": [
+          "Contributions span keyboard-driven workflow UX, DSL import and export, custom tools, API behavior, documentation, and frontend fixes.",
+          "The work focuses on small, reviewable changes that make a large agent platform more predictable in daily use."
+        ],
+        "zh-CN": [
+          "贡献范围包括键盘驱动的工作流体验、DSL 导入导出、自定义工具、API 行为、文档与前端问题修复。",
+          "这些工作主要是小而可审查的改动，让大型 Agent 平台在日常使用中更稳定、更可预期。"
+        ]
+      }
+    },
+    {
+      "slug": "memobase",
+      "relation": "contributor",
+      "title": "Memobase",
+      "year": "2025",
+      "status": {
+        "en-US": "contributed",
+        "zh-CN": "已贡献"
+      },
+      "stack": [
+        "Python",
+        "SDK",
+        "Agent memory",
+        "Dify"
+      ],
+      "url": "https://github.com/memodb-io/memobase",
+      "summary": {
+        "en-US": "Contributions to the Python SDK, Dify integration, and memory workflow documentation.",
+        "zh-CN": "参与 Python SDK、Dify 集成与记忆工作流文档建设。"
+      },
+      "detail": {
+        "en-US": [
+          "Added Python SDK event options, Dify integration documentation, and a practical explanation of Memobase's buffer mechanism.",
+          "The contributions connect product behavior, integration code, and the documentation developers need to use both confidently."
+        ],
+        "zh-CN": [
+          "为 Python SDK 补充事件参数，完善 Dify 集成文档，并提供 Memobase buffer 机制的工作流说明。",
+          "这些贡献连接了产品行为、集成代码与开发者真正需要的使用文档。"
+        ]
+      }
+    }
+  ]
+}

@@ -22,7 +22,7 @@ excerpt: "显示在 blog 列表中的一句简介。"
 正文。
 ```
 
-提交该文件后，构建过程会自动把本地化标题加入 `blog` 列表。文章可通过 `blog 1`、`blog <slug>` 或 `blog "文章标题"` 打开，`blog <slug>` 支持 Tab 补全。
+提交该文件后，构建会生成 `/blog/<slug>/` 页面，并把它加入文章列表、首页、RSS 和 sitemap（终端彩蛋里的 `blog` 命令也能读到）。
 
 ## 可选翻译
 
@@ -37,17 +37,19 @@ content/blog/my-article/en-US.md
 
 ## 图片与 Markdown
 
-本地图片建议放在：
+图片不放进仓库，统一放在 R2 存储桶 `nyaashino` 的 `docs/imgs/<slug>/` 下，由 `https://r2.acane.dev` 提供：
 
-```text
-public/blog-assets/my-article/image.png
+```bash
+npx wrangler r2 object put nyaashino/docs/imgs/my-article/image.png --file ./image.png --remote
 ```
 
 文章中使用：
 
 ```md
-![说明](/blog-assets/my-article/image.png)
+![说明](https://r2.acane.dev/docs/imgs/my-article/image.png)
 ```
+
+上传前先去掉照片里的 EXIF / GPS 等元数据（截图一般没有）。
 
 渲染器支持标题、段落、粗体、斜体、删除线、链接、图片、行内代码、围栏代码块、引用、列表、任务列表、分隔线和 GFM 表格。原始 HTML 会显示为文本，不会注入页面。
 

@@ -1,7 +1,7 @@
 {
-  "name": "acane-terminal-portfolio",
+  "name": "acane.dev",
   "version": "1.0.0",
-  "description": "ACAne0320's terminal-native portfolio and Markdown blog.",
+  "description": "Shino's personal site: writing, notes, projects, and a console for bots and me.",
   "private": true,
   "license": "MIT",
   "author": "ACAne0320",
@@ -18,15 +18,21 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm test && vite build && node scripts/prerender-blog.mjs",
+    "build": "npm test && vite build && vite build --ssr src/site/entry-server.jsx --outDir worker/generated/ssr && node scripts/prerender.mjs && npm run skill:publish",
     "preview": "vite preview",
-    "test": "node --test src/*.test.js",
+    "test": "node scripts/build-worker-data.mjs >/dev/null && node --test src/lib/*.test.js src/site/*.test.js src/site/console/*.test.js worker/*/*.test.js",
     "check": "npm run build && wrangler deploy --dry-run",
     "content:import-legacy": "node scripts/import-legacy-blog.mjs",
     "fonts:split": "cn-font-split run -i font-source/MapleMono-NF-CN-Regular.ttf -o public/fonts/maple-mono-nf-cn --css.fontFamily \"Maple Mono NF CN\" --css.fontDisplay swap --css.compress true -l true --testHtml false -r false",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "worker:data": "node scripts/build-worker-data.mjs",
+    "skill:publish": "node scripts/publish-skill.mjs",
+    "dev:worker": "npm run build && wrangler d1 migrations apply acane-dev --local && wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply acane-dev --remote",
+    "api:smoke": "node scripts/api-smoke.mjs"
   },
   "dependencies": {
+    "kubai-icons-react": "^0.22.0",
     "marked": "^18.0.6",
     "react": "19.2.0",
     "react-dom": "19.2.0"

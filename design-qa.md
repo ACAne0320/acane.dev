@@ -43,7 +43,7 @@ The original concept mock used a larger type scale and a pure-black background. 
 
 ## Follow-up polish
 
-- P3: if original backups of the R2-only screenshots become available, copy them into `public/blog-assets/<slug>/` and replace the external URLs. This is a content recovery task, not a code or layout blocker.
+- Article images live in the R2 bucket `nyaashino` (`https://r2.acane.dev/docs/imgs/<slug>/`); the repository no longer carries copies.
 
 final result: passed
 

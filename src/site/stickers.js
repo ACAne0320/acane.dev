@@ -1,0 +1,81 @@
+import { MEDIA_ORIGIN } from "./media.js";
+
+// The owner's Telegram sticker packs. The 512px PNGs and a zip of each pack
+// live in the public R2 bucket under stickers/<pack id>/ (uploaded with
+// Content-Disposition: attachment, so the zip link downloads); the grid shows
+// edge-resized previews (src/site/media.js) and the viewer the PNG.
+const PACKS = [
+  {
+    id: "shino_home",
+    zh: "居家长发",
+    en: "Home · Long hair",
+    zipBytes: 6401246,
+    stickers: [
+      ["01-drawstring", "玩抽绳发呆", "Fidgeting with the strings"],
+      ["02-shy", "害羞拉领口", "Shy, tugging the collar"],
+      ["03-peek", "萌袖暗中观察", "Peeking from her sleeves"],
+      ["04-ok-thumbsup", "面无表情点赞", "Deadpan thumbs-up"],
+      ["05-sleepy-loaf", "融化猫团困觉", "Melting into a sleepy loaf"],
+      ["06-question", "歪头问号", "Head tilt?"],
+      ["07-deadpan-heart", "面无表情捧爱心", "Deadpan heart"],
+      ["08-hug-cat", "眯眼抱小白猫", "Hugging the little white cat"],
+      ["09-wave-bye", "挥萌袖拜拜", "Sleeve wave, bye"],
+      ["10-pout", "鼓腮生闷气", "Puffed-cheek pout"],
+      ["11-sparkle-eyes", "星星眼兴奋", "Sparkly eyes"],
+      ["12-shock-sweat", "吓一跳炸呆毛", "Startled, ahoge up"],
+      ["13-teary", "眼眶水汪汪委屈", "Teary and wronged"],
+      ["14-smug", "得意小猫笑", "Smug cat smile"],
+      ["15-sip-mug", "捧杯喝热饮", "Sipping something warm"],
+      ["16-dizzy", "蚊香眼晕了", "Dizzy swirl eyes"],
+      ["17-facepalm", "扶额无奈叹气", "Facepalm sigh"],
+      ["18-applause", "淡定拍手鼓掌", "Calm applause"],
+      ["19-blanket-burrito", "毛毯糯米团", "Blanket burrito"],
+      ["20-laptop-stare", "趴桌盯笔记本", "Staring at the laptop"],
+      ["21-angry-hiss", "小猫炸毛生气", "Angry hiss"],
+      ["22-judging-glare", "冷漠嫌弃盯", "Judging glare"],
+      ["23-crying", "揉眼大哭", "Crying"],
+      ["24-soul-out", "失去高光灵魂出窍", "Soul leaving body"],
+    ],
+  },
+  {
+    id: "shino_jk",
+    zh: "外出 JK 双马尾",
+    en: "Out · Twin tails",
+    zipBytes: 6852607,
+    stickers: [
+      ["01-shoudao", "收到", "Got it"],
+      ["02-xiexie", "谢谢", "Thanks"],
+      ["03-kunle", "困了", "Sleepy"],
+      ["04-haoye", "好耶", "Yay"],
+      ["05-wanan", "晚安", "Good night"],
+      ["06-baobao", "抱抱", "Hugs"],
+      ["07-zaima", "在吗", "You there?"],
+      ["08-tietie", "贴贴", "Snuggle"],
+      ["09-moyu", "摸鱼", "Slacking off"],
+      ["10-zaoan", "早安", "Good morning"],
+      ["11-duibuqi", "对不起", "Sorry"],
+      ["12-haode", "好的", "OK"],
+      ["13-jiayou", "加油", "You got this"],
+      ["14-meishi", "没事", "It's fine"],
+      ["15-buxing", "不行", "Nope"],
+      ["16-ganfan", "干饭", "Food time"],
+      ["17-lihai", "厉害", "Amazing"],
+      ["18-dengwo", "等我", "Wait for me"],
+      ["19-kankan", "看看", "Let me see"],
+      ["20-xiaban", "下班", "Off work"],
+      ["21-heng", "哼！", "Hmph!"],
+      ["22-wuyu", "无语", "Speechless"],
+      ["23-kule", "哭了", "Crying"],
+      ["24-leile", "累了", "Tired"],
+    ],
+  },
+];
+
+export const STICKER_PACKS = PACKS.map(({ id, zh, en, zipBytes, stickers }) => ({
+  id,
+  zh,
+  en,
+  telegram: `https://t.me/addstickers/${id}`,
+  zip: { url: `${MEDIA_ORIGIN}stickers/${id}.zip`, bytes: zipBytes },
+  stickers: stickers.map(([file, zh, en]) => ({ id: file, url: `${MEDIA_ORIGIN}stickers/${id}/${file}.png`, zh, en })),
+}));

@@ -1,0 +1,10 @@
+/work /projects/ 301
+/work/ /projects/ 301
+/now / 301
+/now/ / 301
+/post/:slug/ /blog/:slug/ 301
+/post/:slug /blog/:slug/ 301
+/work/:slug /projects/:slug/ 301
+/work/:slug/ /projects/:slug/ 301
+/terminal /?console=1 301
+/terminal/* /?console=1 301

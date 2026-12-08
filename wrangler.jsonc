@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "acane-terminal-portfolio",
+  "main": "worker/index.js",
   "compatibility_date": "2026-07-15",
   "workers_dev": false,
   "routes": [
@@ -11,6 +12,54 @@
   ],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only these reach the Worker first; everything else is a static asset.
+    // The pages here are rendered per request from D1 (worker/pages.js).
+    // /cdn-cgi/image/* never reaches the Worker in production (the edge resizes
+    // images first); locally it lets worker/index.js stand in for resizing.
+    "run_worker_first": ["/api/*", "/cdn-cgi/image/*", "/", "/notes", "/notes/*", "/shino", "/shino/", "/links", "/links/", "/feed.xml"]
+  },
+  "vars": {
+    // Public domain of the MEDIA bucket; image URLs point here, not at the Worker.
+    "MEDIA_ORIGIN": "https://r2.acane.dev",
+    // SteamID64 of steamcommunity.com/id/nyaashino (public). The Web API key
+    // is the secret STEAM_API_KEY; without it the "在玩" row stays empty.
+    "STEAM_ID": "76561198258031135"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "acane-dev",
+      "database_id": "6866559b-a9e8-45c5-8071-05b646560038",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    // Existing public bucket behind r2.acane.dev. Article images live under
+    // docs/, uploads through the API under img/.
+    {
+      "binding": "MEDIA",
+      "bucket_name": "nyaashino"
+    },
+    // Private: daily D1 snapshots. Never put these in the public bucket.
+    {
+      "binding": "BACKUPS",
+      "bucket_name": "acane-dev-backups"
+    }
+  ],
+  // Per-location, approximate limits (spec §4.4, §7).
+  "ratelimits": [
+    { "name": "READ_LIMIT", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    { "name": "AUTH_FAIL_LIMIT", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // 03:00 Asia/Shanghai: D1 snapshot to R2, prune old snapshots and auth rows.
+  "triggers": {
+    "crons": ["0 19 * * *"]
+  },
+  "observability": {
+    "enabled": true
   }
 }

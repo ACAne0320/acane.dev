@@ -9,3 +9,8 @@ font-source/
 !.env.example
 .DS_Store
 npm-debug.log*
+dist-ssr/
+worker/generated/
+
+# Design specs and mockups stay local
+docs/spark/

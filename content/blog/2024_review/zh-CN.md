@@ -1,5 +1,5 @@
 ---
-title: "Do it for youself"
+title: "Do it for yourself"
 date: "2024-09-28"
 excerpt: "不知不觉2024年也过去了一大半了，公司的各种变动让我丧失了对工作的热情，学不到新的技术，没有新的需求，要做的仅仅是运营简单的机器学习项目，我时常思考这样的工作能为我带来什么？我的领导对我很好，我也很感谢他对我的培养，但是……"
 source: "https://blog.nyaashino.com/post/2024_review/"

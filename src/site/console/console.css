@@ -1,0 +1,377 @@
+/* The ~ console: a charcoal, translucent window floating over the page.
+   Always dark, whatever the site theme (spec §5). Position and size come
+   from useWindow.js as inline left/top/width/height. */
+
+.con {
+  --c-ink: #ecedef;
+  --c-dim: #8e9097;
+  --c-accent: #d9be8c;
+  --c-ok: #b8d4a8;
+  --c-err: #e8b4c2;
+  position: fixed;
+  z-index: 100;
+  /* Closed, the window is not rendered at all (display: none after its
+     fade). Merely hiding it left its backdrop blur and view-transition
+     layer around, and Chrome briefly painted the blur over the page after
+     page transitions. */
+  display: none;
+  flex-direction: column;
+  padding: 0 18px;
+  border: 1px solid rgba(200, 176, 132, 0.35);
+  border-radius: 12px;
+  background: rgba(28, 29, 33, 0.94);
+  box-shadow:
+    0 24px 60px -16px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.18);
+  color: var(--c-ink);
+  font-family: var(--mono-term);
+  font-size: 13px;
+  line-height: 1.75;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top center;
+  color-scheme: dark;
+}
+
+.con[data-open="true"] {
+  display: flex;
+  opacity: 1;
+  transform: none;
+  /* Its own layer in page transitions, so the sliding page never paints
+     over the open window. */
+  view-transition-name: console;
+}
+
+@starting-style {
+  .con[data-open="true"] {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.con[data-dragging] {
+  user-select: none;
+}
+
+@supports (backdrop-filter: blur(6px)) {
+  .con[data-open="true"] {
+    backdrop-filter: blur(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .con {
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      transform var(--dur-2) var(--ease-out),
+      display var(--dur-2) allow-discrete;
+  }
+
+  .con[data-open="true"] {
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  /* Double-click on the title bar: glide to full size and back. */
+  .con[data-open="true"][data-resizing] {
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      transform var(--dur-2) var(--ease-out),
+      left var(--dur-3) var(--ease-out),
+      top var(--dur-3) var(--ease-out),
+      width var(--dur-3) var(--ease-out),
+      height var(--dur-3) var(--ease-out);
+  }
+}
+
+/* Invisible strips on the edges and corners for resizing. */
+.con-grip {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+
+.con-grip-n,
+.con-grip-s {
+  left: 10px;
+  right: 10px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.con-grip-e,
+.con-grip-w {
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.con-grip-n {
+  top: -4px;
+}
+
+.con-grip-s {
+  bottom: -4px;
+}
+
+.con-grip-e {
+  right: -4px;
+}
+
+.con-grip-w {
+  left: -4px;
+}
+
+.con-grip-ne,
+.con-grip-nw,
+.con-grip-se,
+.con-grip-sw {
+  width: 14px;
+  height: 14px;
+}
+
+.con-grip-ne {
+  top: -4px;
+  right: -4px;
+  cursor: nesw-resize;
+}
+
+.con-grip-sw {
+  bottom: -4px;
+  left: -4px;
+  cursor: nesw-resize;
+}
+
+.con-grip-nw {
+  top: -4px;
+  left: -4px;
+  cursor: nwse-resize;
+}
+
+.con-grip-se {
+  bottom: -4px;
+  right: -4px;
+  cursor: nwse-resize;
+}
+
+.con.max .con-grip {
+  display: none;
+}
+
+.con-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -18px 6px;
+  padding: 9px 18px 7px;
+  border-bottom: 1px solid rgba(236, 237, 239, 0.06);
+  color: var(--c-dim);
+  cursor: grab;
+  font-size: 11px;
+  touch-action: none;
+  user-select: none;
+}
+
+.con[data-dragging] .con-bar {
+  cursor: grabbing;
+}
+
+.con.max .con-bar {
+  cursor: default;
+}
+
+.con-bar img {
+  display: block;
+}
+
+.con-who {
+  margin-left: auto;
+}
+
+.con-close {
+  padding: 0 4px;
+  color: var(--c-dim);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.con-close:hover {
+  color: var(--c-ink);
+}
+
+.con-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(236, 237, 239, 0.2) transparent;
+  scrollbar-width: thin;
+}
+
+.con-log p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.con-entry + .con-entry {
+  margin-top: 2px;
+}
+
+.con a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 190, 140, 0.45);
+  text-underline-offset: 3px;
+}
+
+.con a:hover {
+  text-decoration-color: var(--c-accent);
+}
+
+.c-prompt {
+  color: var(--c-accent);
+  white-space: nowrap;
+}
+
+.c-dim {
+  color: var(--c-dim);
+}
+
+.c-accent {
+  color: var(--c-accent);
+}
+
+.c-ok {
+  color: var(--c-ok);
+}
+
+.c-err {
+  color: var(--c-err);
+}
+
+.c-b {
+  font-weight: 600;
+}
+
+.c-code {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid rgba(217, 190, 140, 0.5);
+  border-radius: 6px;
+  color: var(--c-accent);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+
+.c-row {
+  display: grid;
+  grid-template-columns: minmax(5em, max-content) 1fr;
+  gap: 1.2em;
+  padding-left: 2ch;
+}
+
+.c-label {
+  color: var(--c-dim);
+}
+
+.con-choices {
+  margin-top: 4px;
+}
+
+/* Articles and notes printed with cat: the site's prose, recoloured. */
+.con .c-prose {
+  max-width: 72ch;
+  margin: 4px 0 4px 2ch;
+  color: var(--c-ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.con .c-prose :is(h1, h2, h3, h4, strong) {
+  color: var(--c-ink);
+}
+
+.con .c-prose :is(pre, code) {
+  background: rgba(236, 237, 239, 0.06);
+  font-family: var(--mono-term);
+}
+
+.con .c-prose img {
+  max-width: min(100%, 420px);
+  border-radius: 8px;
+}
+
+.con .c-prose blockquote {
+  border-left-color: rgba(217, 190, 140, 0.4);
+  color: var(--c-dim);
+}
+
+.con-in {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0 12px;
+}
+
+.con-in input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  caret-color: var(--c-accent);
+  color: var(--c-ink);
+  font: inherit;
+}
+
+.con-hint {
+  color: var(--c-dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Phones: full screen, opened with the >_ button; no moving or resizing. */
+@media (max-width: 560px) {
+  .con,
+  .con.max {
+    inset: 0 !important;
+    width: auto !important;
+    height: 100dvh !important;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .con-bar {
+    margin: 0 -14px 6px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 7px;
+    cursor: default;
+  }
+
+  .con-grip {
+    display: none;
+  }
+
+  .con-in {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  /* 16px keeps iOS from zooming into the field. */
+  .con-in input {
+    font-size: 16px;
+  }
+
+  .con-hint {
+    display: none;
+  }
+
+  .c-row {
+    gap: 0.8em;
+    padding-left: 0;
+  }
+}
