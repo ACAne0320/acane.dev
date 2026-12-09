@@ -527,49 +527,37 @@ h1.pg {
 }
 
 .play {
-  position: relative;
+  display: grid;
+  place-items: center;
   flex: none;
   width: 22px;
   height: 22px;
   border-radius: 50%;
   background: var(--accent);
+  color: var(--glyph, var(--bg));
 }
 
 /* Both glyphs are always there and trade places: the triangle turns away
    as the pause bars turn in, with a little overshoot. */
-.play::before,
-.play::after {
-  content: "";
-  position: absolute;
+.play .icon {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
 }
 
-.play::before {
-  top: 6.5px;
-  left: 8.5px;
-  border-style: solid;
-  border-width: 4.5px 0 4.5px 7px;
-  border-color: transparent transparent transparent var(--glyph, var(--bg));
-}
-
-.play::after {
-  top: 7px;
-  left: 7.5px;
-  width: 7px;
-  height: 8px;
-  border-inline: 2.5px solid var(--glyph, var(--bg));
-  border-radius: 1px;
+.play .kubai-icon-pause {
   opacity: 0;
   scale: 0.4;
   rotate: -90deg;
 }
 
-.play.pause::before {
+.play.pause .kubai-icon-play {
   opacity: 0;
   scale: 0.4;
   rotate: 90deg;
 }
 
-.play.pause::after {
+.play.pause .kubai-icon-pause {
   opacity: 1;
   scale: 1;
   rotate: 0deg;
@@ -2901,8 +2889,7 @@ dl.meta dd {
     scale: 0.86;
   }
 
-  .play::before,
-  .play::after {
+  .play .icon {
     transition:
       opacity var(--dur-1) var(--ease-out),
       scale var(--dur-2) cubic-bezier(0.34, 1.56, 0.64, 1),

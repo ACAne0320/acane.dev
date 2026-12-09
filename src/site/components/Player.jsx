@@ -44,7 +44,10 @@ export function PlayButton({ listen, className = "play" }) {
       }}
       rel="noopener noreferrer"
       target="_blank"
-    />
+    >
+      <Icon name="play" trigger="parent" />
+      <Icon name="pause" trigger="parent" />
+    </a>
   );
 }
 

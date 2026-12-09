@@ -67,7 +67,7 @@ function NowBlock({ now }) {
   return (
     <section aria-label="Now" className="now">
       {listening && (
-        <div className="row">
+        <div className="row" data-kubai-trigger="">
           <span className="vh">
             <T en="Listening" zh="在听" />
           </span>
@@ -82,11 +82,11 @@ function NowBlock({ now }) {
         </div>
       )}
       {watching && (
-        <div className="row">
+        <div className="row" data-kubai-trigger="">
           <span className="vh">
             <T en="Watching" zh="在看" />
           </span>
-          <Disc icon="tv" />
+          <Disc icon="clapperboard" />
           <a className="v" onPointerEnter={titleIfClipped} href={watching.url} {...EXTERNAL}>
             <b>
               <Bi en={watching.title_en} zh={watching.title_zh} />
@@ -102,7 +102,7 @@ function NowBlock({ now }) {
         </div>
       )}
       {(current || recent) && (
-        <div className="row">
+        <div className="row" data-kubai-trigger="">
           <span className="vh">
             <T en="Playing" zh="在玩" />
           </span>

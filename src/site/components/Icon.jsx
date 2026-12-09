@@ -6,6 +6,7 @@ import ChevronDown from "kubai-icons-react/line/icons/chevron-down";
 import ChevronLeft from "kubai-icons-react/line/icons/chevron-left";
 import ChevronRight from "kubai-icons-react/line/icons/chevron-right";
 import ChevronUp from "kubai-icons-react/line/icons/chevron-up";
+import Clapperboard from "kubai-icons-react/line/icons/clapperboard";
 import Download from "kubai-icons-react/line/icons/download";
 import Gamepad from "kubai-icons-react/line/icons/gamepad";
 import ExternalLink from "kubai-icons-react/line/icons/external-link";
@@ -21,7 +22,6 @@ import SkipBack from "kubai-icons-react/line/icons/skip-back";
 import SkipForward from "kubai-icons-react/line/icons/skip-forward";
 import Sun from "kubai-icons-react/line/icons/sun";
 import Terminal from "kubai-icons-react/line/icons/terminal";
-import Tv from "kubai-icons-react/line/icons/tv";
 import Volume from "kubai-icons-react/line/icons/volume";
 import VolumeX from "kubai-icons-react/line/icons/volume-x";
 import X from "kubai-icons-react/line/icons/x";
@@ -31,6 +31,7 @@ const LINE = {
   back: ArrowLeft,
   "chevron-down": ChevronDown,
   "chevron-up": ChevronUp,
+  clapperboard: Clapperboard,
   close: X,
   download: Download,
   external: ExternalLink,
@@ -45,7 +46,6 @@ const LINE = {
   shuffle: Shuffle,
   sun: Sun,
   terminal: Terminal,
-  tv: Tv,
   volume: Volume,
   "volume-off": VolumeX,
 };
@@ -57,6 +57,8 @@ const FILLED = {
   "skip-next": SkipForward,
   "skip-prev": SkipBack,
 };
+
+const MOVING_CHEVRONS = new Set(["chevron-down", "chevron-up", "next", "prev"]);
 
 const BRAND = {
   github:
@@ -71,7 +73,7 @@ const BRAND = {
     "M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8s.6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.6 14.1l8.9-5.6c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.2-1.5-4.7Z",
 };
 
-export function Icon({ name, className = "icon" }) {
+export function Icon({ name, className = "icon", trigger }) {
   if (BRAND[name]) {
     return (
       <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 24 24">
@@ -80,5 +82,11 @@ export function Icon({ name, className = "icon" }) {
     );
   }
   const Line = LINE[name] || FILLED[name];
-  return <Line className={className} trigger="parent" variant={FILLED[name] ? "fill" : undefined} />;
+  return (
+    <Line
+      className={className}
+      trigger={trigger ?? (MOVING_CHEVRONS.has(name) ? "parent" : "auto")}
+      variant={FILLED[name] ? "fill" : undefined}
+    />
+  );
 }
