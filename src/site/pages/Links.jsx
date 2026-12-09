@@ -38,7 +38,6 @@ export function Links({ data }) {
         </div>
       ) : (
         <div className="empty">
-          <img alt="" height="48" src="/shino/avatar.webp" width="48" />
           <T en="Quiet here so far — the first spot's open." zh="这里还空着，欢迎来做第一个邻居。" />
         </div>
       )}
@@ -51,17 +50,17 @@ export function Links({ data }) {
           }
           zh={
             <>
-              想交换友链的话，<a href={email.href}>发邮件</a>告诉我你的站点名、地址和一句话介绍就好。
+              想交换友链的话，<a href={email.href}>发封邮件</a>，附上你的站点名、地址和一句话介绍就好。
             </>
           }
         />
         <br />
-        <T en="This site: " zh="本站信息：" />
+        <T en="My site: " zh="我的站点：" />
         <code>
-          <T
-            en="Shino · https://acane.dev · Live subtitles, AI agents and desktop apps"
-            zh="诗浓 · https://acane.dev · 实时字幕、AI Agent 和桌面应用"
-          />
+          <T en="ACAne · https://acane.dev · Shino's Little Corner" zh="ACAne · https://acane.dev · 诗浓的小角落" />
+          <br />
+          <T en="Avatar: " zh="头像：" />
+          https://acane.dev/shino/avatar.jpg
         </code>
       </p>
     </>
