@@ -357,6 +357,14 @@
                       "null"
                     ],
                     "maxLength": 500
+                  },
+                  "lyrics": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20000,
+                    "description": "Lyrics as LRC (`[00:35.60]line`); text without timestamps is shown as plain lyrics. Kept instead of looking them up. null clears them, so the site looks them up again."
                   }
                 }
               }
@@ -431,6 +439,14 @@
                       "null"
                     ],
                     "maxLength": 500
+                  },
+                  "lyrics": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20000,
+                    "description": "Lyrics as LRC (`[00:35.60]line`); text without timestamps is shown as plain lyrics. Kept instead of looking them up. null clears them, so the site looks them up again."
                   }
                 }
               }
@@ -486,7 +502,7 @@
         }
       ],
       "get": {
-        "summary": "Lyrics for a song, from LRCLIB (looked up once by track and artist, then kept).",
+        "summary": "Lyrics for a song: the owner's own (`lyrics` on the entry), else looked up by track and artist on LRCLIB, then NetEase Cloud Music when LRCLIB has no timed lyrics, and kept.",
         "security": [],
         "parameters": [
           {

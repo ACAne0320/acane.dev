@@ -121,13 +121,15 @@ Accepted links: `youtube.com/watch?v=`, `youtu.be/`, `music.youtube.com/watch?v=
 
 `track` and `artist` are what the site player shows and what it looks lyrics up by. Without them they are guessed from the YouTube title and channel (`"ヨルシカ - 春泥棒（OFFICIAL VIDEO）"` → 春泥棒 / ヨルシカ). Set them when you know the song, especially for titles in an unusual shape; YouTube Music links usually guess well. Changing the link, `track` or `artist` makes the site look the lyrics up again.
 
+The site finds lyrics on LRCLIB, then on NetEase Cloud Music when LRCLIB has no timed ones. When they are wrong or missing (an obscure cover, a song in romaji), send the right ones as `lyrics`: LRC text (`[00:35.60]好きな人と歩いた場所も`, one line per timestamp) gives lyrics the listener can click to jump to; text without timestamps is shown as it is. `"lyrics": null` drops them and lets the site look them up again.
+
 | Endpoint | Body |
 |---|---|
-| `POST /listen` | `url` (required), `track`, `artist` (≤200), `comment_zh`, `comment_en` (≤500) |
+| `POST /listen` | `url` (required), `track`, `artist` (≤200), `comment_zh`, `comment_en` (≤500), `lyrics` (LRC, ≤20000) |
 | `PATCH /listen/{id}` | any of the above |
 | `DELETE /listen/{id}` | — |
 | `GET /listen` | public: every song, newest first (`before`, `limit`) |
-| `GET /listen/{id}/lyrics` | public: `{"lyrics": {"timed", "lines": [{"time", "text"}], "plain"} \| null}` from LRCLIB |
+| `GET /listen/{id}/lyrics` | public: `{"lyrics": {"timed", "lines": [{"time", "text"}], "plain"} \| null}`: the entry's own `lyrics`, else from LRCLIB or NetEase Cloud Music |
 
 ## Watch (在看)
 

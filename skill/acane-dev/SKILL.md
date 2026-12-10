@@ -28,7 +28,7 @@ Send `Authorization: Bearer <API_TOKEN>` on every write. The token lives in your
 | Content | You send | The site adds |
 |---|---|---|
 | Note | `body_zh` + `body_en` (Markdown), optional `image_ids` | time, id |
-| Listen | the YouTube / YouTube Music link, optional `track` / `artist`, optional comment (`comment_zh` + `comment_en`) | title, channel, cover (from YouTube; retried automatically if it fails); lyrics |
+| Listen | the YouTube / YouTube Music link, optional `track` / `artist`, optional comment (`comment_zh` + `comment_en`), optional `lyrics` (LRC) | title, channel, cover (from YouTube; retried automatically if it fails); lyrics when you send none |
 | Watch | `title_zh` + `title_en` (the show's name only), `season` / `episode` numbers, `url`, optional `cover_url`, optional comment (`comment_zh` + `comment_en`) | shows the progress as S2E9; downloads the cover into its own storage |
 | Status | emoji, `text_zh` + `text_en`, optional `mood` and `clear_after` | expiry time |
 | Gallery | the file and `category`, optional caption (`caption_zh` + `caption_en`) | strips metadata, reads size |
@@ -38,7 +38,7 @@ Send `Authorization: Bearer <API_TOKEN>` on every write. The token lives in your
 
 **Post a note.** `POST /notes {"body_zh": "…", "body_en": "…"}`. For pictures, first upload each one with `POST /images` (multipart, field `file`), then pass the returned ids as `image_ids` (at most 9).
 
-**Share a song.** `POST /listen {"url": "https://music.youtube.com/watch?v=…", "comment_zh": "…", "comment_en": "…"}`. Only YouTube links work; if the owner sends a Spotify or NetEase link, say so and ask for a YouTube one (a YouTube Music link is best). If you know the song title and artist, send them as `track` and `artist`: the site's player shows them and finds lyrics by them.
+**Share a song.** `POST /listen {"url": "https://music.youtube.com/watch?v=…", "comment_zh": "…", "comment_en": "…"}`. Only YouTube links work; if the owner sends a Spotify or NetEase link, say so and ask for a YouTube one (a YouTube Music link is best). If you know the song title and artist, send them as `track` and `artist`: the site's player shows them and finds lyrics by them. If the owner says the lyrics are wrong or missing, `PATCH /listen/{id} {"lyrics": "[00:35.60]…"}` with LRC text sets them; `{"lyrics": null}` goes back to looking them up.
 
 **What I'm watching.** `POST /watch {"title_zh": "葬送的芙莉莲", "title_en": "Frieren: Beyond Journey's End", "season": 2, "episode": 7, "url": "https://…", "cover_url": "https://…"}`. Each field holds one thing:
 - `title_zh` / `title_en`: the show's official Chinese and English names, always both, and nothing else: no season, episode or remarks in the title.

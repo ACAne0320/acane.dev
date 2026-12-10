@@ -71,6 +71,8 @@ export function songOf(payload) {
   return { track: payload.track || guess.track, artist: payload.artist || guess.artist };
 }
 
+const CREDIT = /^(?:作词|作詞|作曲|编曲|編曲)\s*[:：]/;
+
 // "[01:02.50] line" → [{ time: 62.5, text: "line" }], sorted.
 export function parseLrc(source) {
   const lines = [];
@@ -78,6 +80,7 @@ export function parseLrc(source) {
     const stamps = [...raw.matchAll(/\[(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)\]/g)];
     if (!stamps.length) continue;
     const text = raw.replace(/\[[^\]]*\]/g, "").trim();
+    if (CREDIT.test(text)) continue;
     for (const [, min, sec] of stamps) lines.push({ time: Number(min) * 60 + Number(sec), text });
   }
   return lines.sort((a, b) => a.time - b.time);
@@ -94,4 +97,20 @@ export function pickRecord(records, duration) {
   if (close.length) return { record: close[0], timed: Boolean(close[0].syncedLyrics) };
   const any = [...usable].sort(rank)[0];
   return any ? { record: any, timed: false } : null;
+}
+
+export function lyricsFromLrc(source) {
+  const lines = parseLrc(source);
+  if (!lines.length) return { timed: false, lines: null, plain: source };
+  return { timed: true, lines, plain: lines.map((line) => line.text).join("\n") };
+}
+
+export function pickNeteaseSong(songs, { track, artist }, duration) {
+  const byArtist = (song) => (song.ar ?? []).some((who) => same(who.name, artist));
+  const gap = (song) => Math.abs((song.dt ?? 0) / 1000 - duration);
+  const fits = songs
+    .filter((song) => same(song.name, track))
+    .filter((song) => (duration ? gap(song) <= 3 : byArtist(song)));
+  const rank = (a, b) => Number(byArtist(b)) - Number(byArtist(a)) || (duration ? gap(a) - gap(b) : 0);
+  return fits.sort(rank)[0] ?? null;
 }

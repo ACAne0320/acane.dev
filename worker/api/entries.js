@@ -1,7 +1,7 @@
 import { badRequest, iso, json, notFound, readJson } from "../lib/http.js";
 import { BODY_MAX, idList, int, oneOf, requireEnglish, text, url, validate } from "../lib/validate.js";
 import { ulid } from "../lib/ulid.js";
-import { parseLrc, pickRecord, songOf } from "../lib/song.js";
+import { lyricsFromLrc, parseLrc, pickNeteaseSong, pickRecord, songOf } from "../lib/song.js";
 import { embedUrl, fetchOEmbed, parseYouTubeUrl, thumbnailUrl } from "../lib/youtube.js";
 import {
   deleteImagesIfUnused,
@@ -209,13 +209,18 @@ export const deleteNote = (c) => removeEntry(c, "note");
 
 // Listen --------------------------------------------------------------------
 
+const LYRICS_MAX = 20_000;
+
 const LISTEN = {
   url: text(2048, { required: true }),
   track: text(200),
   artist: text(200),
   comment_zh: text(COMMENT_MAX),
   comment_en: text(COMMENT_MAX),
+  lyrics: text(LYRICS_MAX),
 };
+
+const customLyrics = (source) => ({ found: true, source: "custom", ...lyricsFromLrc(source), checked_at: Date.now() });
 
 async function enrich(videoId) {
   try {
@@ -243,7 +248,13 @@ export async function createListen(c) {
     kind: "listen",
     bodyZh: input.comment_zh ?? "",
     bodyEn: input.comment_en ?? null,
-    payload: { video_id: videoId, ...meta, track: input.track ?? null, artist: input.artist ?? null },
+    payload: {
+      video_id: videoId,
+      ...meta,
+      track: input.track ?? null,
+      artist: input.artist ?? null,
+      ...(input.lyrics ? { lyrics: customLyrics(input.lyrics) } : {}),
+    },
   });
   await c.purge("listen");
   return respondWith(c, entryId, 201);
@@ -268,6 +279,8 @@ export async function patchListen(c) {
   };
   // Another video or song means the stored lyrics may be wrong.
   if (input.url || "track" in input || "artist" in input) delete payload.lyrics;
+  if (input.lyrics) payload.lyrics = customLyrics(input.lyrics);
+  else if ("lyrics" in input) delete payload.lyrics;
   await updateEntry(c.env.DB, entry, {
     bodyZh: pick(input, "comment_zh", entry.body_zh) ?? "",
     bodyEn: pick(input, "comment_en", entry.body_en),
@@ -281,13 +294,15 @@ export const deleteListen = (c) => removeEntry(c, "listen");
 
 // Lyrics -------------------------------------------------------------------
 //
-// Looked up once on LRCLIB (lrclib.net: free, open, no key) by song title
-// and artist, then kept in the entry's payload. A miss is kept too and
-// retried after a week; a failed request is not kept.
+// Set by the owner as LRC, or looked up by song title and artist on LRCLIB
+// (lrclib.net: free, open, no key), then on NetEase Cloud Music when LRCLIB
+// has no timed lyrics, and kept in the entry's payload. A miss or untimed
+// lyrics are kept too and retried after a week; a failed request is not kept.
 
 const LRCLIB = "https://lrclib.net/api/search";
 const LRCLIB_CLIENT = "personal-site-player/1.0";
-const RETRY_MISS_AFTER = 7 * 86_400_000;
+const NETEASE = "https://music.163.com/api";
+const RETRY_AFTER = 7 * 86_400_000;
 
 async function searchLrclib(params, fetchImpl) {
   const target = `${LRCLIB}?${new URLSearchParams(params)}`;
@@ -300,8 +315,7 @@ async function searchLrclib(params, fetchImpl) {
   return Array.isArray(records) ? records : [];
 }
 
-export async function findLyrics({ track, artist }, duration, fetchImpl = fetch) {
-  if (!track) return null;
+async function findLrclibLyrics({ track, artist }, duration, fetchImpl) {
   const queries = [];
   if (artist) queries.push({ track_name: track, artist_name: artist });
   queries.push({ q: artist ? `${track} ${artist}` : track });
@@ -311,6 +325,7 @@ export async function findLyrics({ track, artist }, duration, fetchImpl = fetch)
     if (found) {
       const { record, timed } = found;
       return {
+        source: "lrclib",
         timed,
         lines: timed ? parseLrc(record.syncedLyrics) : null,
         plain:
@@ -326,6 +341,49 @@ export async function findLyrics({ track, artist }, duration, fetchImpl = fetch)
   return null;
 }
 
+async function netease(path, init, fetchImpl) {
+  const response = await fetchImpl(`${NETEASE}${path}`, {
+    ...init,
+    headers: { Accept: "application/json", Referer: "https://music.163.com/", ...init.headers },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error(`netease ${response.status}`);
+  return response.json();
+}
+
+async function findNeteaseLyrics(song, duration, fetchImpl) {
+  const search = await netease(
+    "/cloudsearch/pc",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ s: [song.track, song.artist].filter(Boolean).join(" "), type: "1", limit: "10" }),
+    },
+    fetchImpl,
+  );
+  const match = pickNeteaseSong(search.result?.songs ?? [], song, duration);
+  if (!match) return null;
+  const lyric = await netease(`/song/lyric?${new URLSearchParams({ id: match.id, lv: "1" })}`, {}, fetchImpl);
+  const found = lyricsFromLrc(lyric.lrc?.lyric);
+  return found.timed ? { source: "netease", ...found } : null;
+}
+
+export async function findLyrics(song, duration, fetchImpl = fetch) {
+  if (!song.track) return null;
+  let fromLrclib = null;
+  let failure = null;
+  try {
+    fromLrclib = await findLrclibLyrics(song, duration, fetchImpl);
+  } catch (error) {
+    failure = error;
+  }
+  if (fromLrclib?.timed) return fromLrclib;
+  const fromNetease = await findNeteaseLyrics(song, duration, fetchImpl).catch(() => null);
+  if (fromNetease) return fromNetease;
+  if (failure) throw failure;
+  return fromLrclib;
+}
+
 const lyricsView = (stored) =>
   stored?.found ? { timed: stored.timed, lines: stored.lines, plain: stored.plain } : null;
 
@@ -333,7 +391,8 @@ const lyricsView = (stored) =>
 export async function getLyrics(c) {
   const entry = await loadEntry(c.env.DB, "listen", c.params.id);
   const stored = entry.payload.lyrics;
-  if (stored && (stored.found || Date.now() - stored.checked_at < RETRY_MISS_AFTER)) {
+  const settled = stored?.source === "custom" || (stored?.found && stored.timed);
+  if (stored && (settled || Date.now() - stored.checked_at < RETRY_AFTER)) {
     return json({ lyrics: lyricsView(stored) });
   }
   const duration = Number(c.url.searchParams.get("duration")) || null;
@@ -341,8 +400,8 @@ export async function getLyrics(c) {
   try {
     found = await findLyrics(songOf(entry.payload), duration);
   } catch {
-    // LRCLIB is down or slow: answer "none" without remembering it.
-    return json({ lyrics: null }, { headers: { "X-Edge-Ttl": "300" } });
+    // LRCLIB is down or slow: answer what was kept without remembering this.
+    return json({ lyrics: lyricsView(stored) }, { headers: { "X-Edge-Ttl": "300" } });
   }
   const lyrics = found ? { found: true, ...found, checked_at: Date.now() } : { found: false, checked_at: Date.now() };
   // Only a lookup that knew the video's length (the player's) is kept:

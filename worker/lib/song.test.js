@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { guessSong, parseLrc, pickRecord, songOf } from "./song.js";
+import { guessSong, lyricsFromLrc, parseLrc, pickNeteaseSong, pickRecord, songOf } from "./song.js";
 
 test("guessSong: the usual YouTube title shapes", () => {
   assert.deepEqual(guessSong("ヨルシカ - 春泥棒（OFFICIAL VIDEO）", "ヨルシカ / n-buna Official"), {
@@ -40,4 +40,36 @@ test("pickRecord: synced and same length first; other lengths lose their timings
   assert.deepEqual(pickRecord(records, 240), { record: records[1], timed: true });
   assert.equal(pickRecord(records, 400).timed, false);
   assert.equal(pickRecord([], 240), null);
+});
+
+test("parseLrc: drops NetEase credit lines", () => {
+  const lines = parseLrc("[00:00.000] 作词 : doriko\n[00:01.000] 作曲 : doriko\n[00:35.600]好きな人と歩いた場所も");
+  assert.deepEqual(lines, [{ time: 35.6, text: "好きな人と歩いた場所も" }]);
+});
+
+test("lyricsFromLrc: timed when stamped, plain text otherwise", () => {
+  assert.deepEqual(lyricsFromLrc("[00:01.00]a\n[00:02.00]b"), {
+    timed: true,
+    lines: [
+      { time: 1, text: "a" },
+      { time: 2, text: "b" },
+    ],
+    plain: "a\nb",
+  });
+  assert.deepEqual(lyricsFromLrc("a\nb"), { timed: false, lines: null, plain: "a\nb" });
+});
+
+test("pickNeteaseSong: same title and length, the artist's own first", () => {
+  const songs = [
+    { id: 1, name: "空屋-《letter song》中翻", ar: [{ name: "镇情" }], dt: 335_000 },
+    { id: 2, name: "letter song", ar: [{ name: "doriko" }], dt: 336_000 },
+    { id: 3, name: "Letter Song", ar: [{ name: "ヲタみん" }], dt: 335_046 },
+    { id: 4, name: "letter song", ar: [{ name: "doriko" }], dt: 338_200 },
+  ];
+  const song = { track: "Letter Song", artist: "ヲタみん" };
+  assert.equal(pickNeteaseSong(songs, song, 335).id, 3);
+  assert.equal(pickNeteaseSong(songs, { track: "Letter Song", artist: "someone" }, 336).id, 2);
+  assert.equal(pickNeteaseSong(songs, song, 300), null);
+  assert.equal(pickNeteaseSong(songs, song, null).id, 3);
+  assert.equal(pickNeteaseSong(songs, { track: "Letter Song", artist: null }, null), null);
 });
