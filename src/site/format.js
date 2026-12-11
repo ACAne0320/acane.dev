@@ -86,8 +86,37 @@ export function ago(iso, now = new Date()) {
   return { zh: `${days} 天前`, en: `${days}d ago` };
 }
 
-// Where the owner is in a show: "S2E9", "E9" or "S2"; null for films.
-export function episodeTag(season, episode) {
-  const parts = [season != null && `S${season}`, episode != null && `E${episode}`].filter(Boolean);
-  return parts.length ? parts.join("") : null;
+export const episodeTag = (episode) => (episode == null ? null : { zh: `第 ${episode} 集`, en: `E${episode}` });
+
+const ZH_DIGITS = "零一二三四五六七八九";
+
+function zhNumber(n) {
+  if (n < 10) return ZH_DIGITS[n];
+  const tens = Math.floor(n / 10);
+  const ones = n % 10;
+  return `${tens > 1 ? ZH_DIGITS[tens] : ""}十${ones ? ZH_DIGITS[ones] : ""}`;
+}
+
+function seasonName(season) {
+  if (season == null) return null;
+  if (season === 0) return { zh: "特别篇", en: "Specials" };
+  return { zh: `第${zhNumber(season)}季`, en: `Season ${season}` };
+}
+
+export function watchTitle({ title_zh, title_en, season }) {
+  const name = seasonName(season);
+  if (!name) return { zh: title_zh, en: title_en };
+  return { zh: `${title_zh} ${name.zh}`, en: title_en ? `${title_en} ${name.en}` : null };
+}
+
+const WATCH_LABELS = {
+  watching: { zh: "在看", en: "Watching" },
+  finished: { zh: "看完了", en: "Finished" },
+};
+
+export const watchLabel = (status) => WATCH_LABELS[status] ?? WATCH_LABELS.watching;
+
+export function watchCardTag({ status, episode, comment_zh }) {
+  const thoughtWhileWatching = status !== "finished" && Boolean(comment_zh);
+  return thoughtWhileWatching ? episodeTag(episode) : null;
 }

@@ -133,21 +133,31 @@ The site finds lyrics on LRCLIB, then on NetEase Cloud Music when LRCLIB has no 
 
 ## Watch (在看)
 
+A watch entry is a moment on the timeline: starting a show, a thought about it, or finishing it. Its card keeps the season, episode and time it was posted with. How far the owner has got in between is progress: it updates the Now block and never the timeline.
+
 ```sh
 curl -X POST $API/watch -H "$AUTH" -H 'Content-Type: application/json' \
-  -d '{"title_zh": "葬送的芙莉莲", "title_en": "Frieren: Beyond Journey'"'"'s End", "season": 2, "episode": 7, "url": "https://…", "cover_url": "https://…/cover.jpg"}'
+  -d '{"title_zh": "葬送的芙莉莲", "title_en": "Frieren: Beyond Journey'"'"'s End", "season": 2, "episode": 1, "url": "https://…", "cover_url": "https://…/cover.jpg"}'
+
+curl -X PUT $API/watch/01JEY…/progress -H "$AUTH" -H 'Content-Type: application/json' -d '{"episode": 7}'
+
+curl -X POST $API/watch -H "$AUTH" -H 'Content-Type: application/json' \
+  -d '{"from": "01JEY…", "status": "finished", "comment_zh": "很好看。", "comment_en": "Loved it."}'
 ```
 
-Response: `{"watch": {"id", "title_zh", "title_en", "season", "episode", "url", "cover": Image|null, "comment_zh", "comment_en", …}}`.
+Response: `{"watch": {"id", "title_zh", "title_en", "season", "episode", "status", "url", "cover": Image|null, "comment_zh", "comment_en", …}}`. The progress endpoint answers `{"watching": Watch}`, the show as the Now block shows it.
 
-Titles are the show's name only; progress goes in `season` / `episode` (integers; either may be null, both null for a film) and is shown as `S2E7`. Comments are the owner's own words about the show, never the progress. To move on to a later episode of the same show, `PATCH /watch/{id}` with the new numbers.
+Titles are the show's name only; progress goes in `season` / `episode` (integers; either may be null, both null for a film) and is displayed with the season after the title (`迷宫饭 第二季` / `Delicious in Dungeon Season 2`, season 0 as `特别篇` / `Specials`) and the episode as `第 7 集` / `E7`, in the Now block and on thoughts posted while watching only. Comments are the owner's own words about the show, never the progress. `status` is `watching` (the default, and what entries from before this field read as) or `finished`; a film is posted as `finished`.
+
+`from` names an earlier entry of the same show: its title, url, cover and current progress carry over, and anything sent with it overrides them. Progress on an entry marked `finished` is refused with `409 watch_finished`: a rewatch or a new season is a new entry.
 
 `cover_url` must be a public `https` image of at most 5MB. Private addresses, `localhost` and plain `http` are refused with `remote_image_failed`.
 
 | Endpoint | Body |
 |---|---|
-| `POST /watch` | `title_zh`, `url` (required), `title_en`, `cover_url`, `comment_zh`, `comment_en` |
-| `PATCH /watch/{id}` | any of the above (`cover_url: null` removes the cover) |
+| `POST /watch` | `title_zh`, `url` (required unless `from`), `title_en`, `season`, `episode`, `status`, `cover_url`, `comment_zh`, `comment_en`, `from` |
+| `PUT /watch/{id}/progress` | `episode` (required), `season` (omit to keep it) |
+| `PATCH /watch/{id}` | any `POST` field but `from`, to correct the entry (`cover_url: null` removes the cover); does not move the Now block |
 | `DELETE /watch/{id}` | — |
 
 ## Status
@@ -191,7 +201,7 @@ An expired status disappears by itself. `GET /now` returns `status: null` once i
 }
 ```
 
-`listening` and `watching` are the latest listen and watch entries. `playing` comes from Steam and is synced by the site.
+`listening` is the latest listen entry. `watching` is the watch entry touched last, by a new entry or by progress, with its current `season` / `episode`; a finished show stays there until another show is posted or updated. `playing` comes from Steam and is synced by the site.
 
 ## Gallery (Shino pictures)
 

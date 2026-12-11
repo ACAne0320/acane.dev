@@ -6,7 +6,7 @@ import { PlayButton, Progress } from "../components/Player.jsx";
 import { Ago, useNow } from "../components/When.jsx";
 import { L, T } from "../i18n.jsx";
 import { titleIfClipped } from "../clipped.js";
-import { episodeTag } from "../format.js";
+import { episodeTag, watchLabel, watchTitle } from "../format.js";
 import { useLocale } from "../prefs.js";
 
 const EXTERNAL = { rel: "noopener noreferrer", target: "_blank" };
@@ -63,7 +63,8 @@ function NowBlock({ now }) {
   // The two-week hours shown beside the game must be that game's own.
   const recent = current ? playing.recent.find((game) => game.appid === current.appid) : playing.recent[0];
   if (!listening && !watching && !current && !recent) return null;
-  const episode = watching && episodeTag(watching.season, watching.episode);
+  const finished = watching?.status === "finished";
+  const episode = watching && episodeTag(watching.episode);
   return (
     <section aria-label="Now" className="now">
       {listening && (
@@ -84,12 +85,12 @@ function NowBlock({ now }) {
       {watching && (
         <div className="row" data-kubai-trigger="">
           <span className="vh">
-            <T en="Watching" zh="在看" />
+            <T {...watchLabel(watching.status)} />
           </span>
           <Disc icon="clapperboard" />
           <a className="v" onPointerEnter={titleIfClipped} href={watching.url} {...EXTERNAL}>
             <b>
-              <Bi en={watching.title_en} zh={watching.title_zh} />
+              <Bi {...watchTitle(watching)} />
             </b>
             {watching.comment_zh && (
               <span className="dim">
@@ -98,7 +99,17 @@ function NowBlock({ now }) {
               </span>
             )}
           </a>
-          {episode && <span className="t">{episode}</span>}
+          {finished ? (
+            <span className="t">
+              <T {...watchLabel(watching.status)} />
+            </span>
+          ) : (
+            episode && (
+              <span className="t">
+                <T {...episode} />
+              </span>
+            )
+          )}
         </div>
       )}
       {(current || recent) && (

@@ -2,7 +2,7 @@
 // (see Console.jsx) and prints lines; text is bilingual where it is the
 // console's own words, and stays as written where it is content.
 import { pick, posts, profile, projects } from "../../lib/content.js";
-import { ago, episodeTag, fullDate } from "../format.js";
+import { ago, episodeTag, fullDate, watchLabel, watchTitle } from "../format.js";
 import { navigate, refresh } from "../navigation.js";
 import { getPlayer, next, pause, resume, toggle, videoOf } from "../player.js";
 import { setLocale, setTheme } from "../prefs.js";
@@ -204,12 +204,14 @@ function nowLines(now) {
     );
   }
   if (now.watching) {
-    const episode = episodeTag(now.watching.season, now.watching.episode);
+    const episode = now.watching.status === "finished" ? null : episodeTag(now.watching.episode);
+    const title = watchTitle(now.watching);
+    const label = watchLabel(now.watching.status);
     lines.push(
       row(
-        t("在看", "watching"),
-        s(both(now.watching.title_zh, now.watching.title_en), "b"),
-        ...(episode ? [s(` ${episode}`, "dim")] : []),
+        t(label.zh, label.en.toLowerCase()),
+        s(both(title.zh, title.en), "b"),
+        ...(episode ? [s(t(` ${episode.zh}`, ` ${episode.en}`), "dim")] : []),
       ),
     );
   }

@@ -31,6 +31,7 @@ export const ROUTES = [
   ["DELETE", "/api/v1/listen/:id", entries.deleteListen],
   ["POST", "/api/v1/watch", entries.createWatch],
   ["PATCH", "/api/v1/watch/:id", entries.patchWatch],
+  ["PUT", "/api/v1/watch/:id/progress", entries.putWatchProgress],
   ["DELETE", "/api/v1/watch/:id", entries.deleteWatch],
   ["PUT", "/api/v1/status", misc.putStatus],
   ["PATCH", "/api/v1/status", misc.patchStatusTranslation],

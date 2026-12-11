@@ -3,7 +3,7 @@ import { decodeCursor, encodeCursor, parseLimit } from "../lib/cursor.js";
 import { badRequest, iso, json } from "../lib/http.js";
 import { isActive } from "../lib/status.js";
 import { assemblePage } from "../lib/timeline.js";
-import { CATEGORIES, retryEnrichment, serializeEntries } from "./entries.js";
+import { CATEGORIES, LATEST_WATCH_SQL, retryEnrichment, serializeEntries, withProgress } from "./entries.js";
 import { nowPlaying, NOW_PLAYING_TTL, steamConfigured } from "./steam.js";
 
 const CURSOR_SQL = "(?1 IS NULL OR created_at < ?1 OR (created_at = ?1 AND id < ?2))";
@@ -107,12 +107,13 @@ export async function now(c) {
     db
       .prepare(
         `SELECT * FROM (SELECT * FROM entries WHERE kind = 'listen' ORDER BY created_at DESC, id DESC LIMIT 1)
-         UNION ALL SELECT * FROM (SELECT * FROM entries WHERE kind = 'watch' ORDER BY created_at DESC, id DESC LIMIT 1)`,
+         UNION ALL SELECT * FROM (${LATEST_WATCH_SQL})`,
       )
       .all(),
     db.prepare("SELECT * FROM steam_recent ORDER BY playtime_2weeks DESC LIMIT 5").all(),
   ]);
-  const entries = await serializeEntries(db, latest.results, c.mediaOrigin);
+  const rows = latest.results.map((row) => (row.kind === "watch" ? withProgress(row) : row));
+  const entries = await serializeEntries(db, rows, c.mediaOrigin);
   const status = statusView(statusRow);
   const playing = await nowPlaying(c.env);
 

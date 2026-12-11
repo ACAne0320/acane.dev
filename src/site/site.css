@@ -1438,10 +1438,19 @@ h1.pg {
   line-height: 1.6;
 }
 
-.card .sub.ep {
+.card h3 .ep {
+  margin-left: 0.6em;
   font-family: var(--mono);
   font-size: 11px;
+  font-weight: 400;
   color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.card h3 .ep .l-zh,
+.now .t .l-zh {
+  font-family: var(--sans);
+  font-size: 12px;
 }
 
 @media (hover: hover) {

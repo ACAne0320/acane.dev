@@ -29,7 +29,7 @@ Send `Authorization: Bearer <API_TOKEN>` on every write. The token lives in your
 |---|---|---|
 | Note | `body_zh` + `body_en` (Markdown), optional `image_ids` | time, id |
 | Listen | the YouTube / YouTube Music link, optional `track` / `artist`, optional comment (`comment_zh` + `comment_en`), optional `lyrics` (LRC) | title, channel, cover (from YouTube; retried automatically if it fails); lyrics when you send none |
-| Watch | `title_zh` + `title_en` (the show's name only), `season` / `episode` numbers, `url`, optional `cover_url`, optional comment (`comment_zh` + `comment_en`) | shows the progress as S2E9; downloads the cover into its own storage |
+| Watch | `title_zh` + `title_en` (the show's name only), `season` / `episode` numbers, `status` (`watching` / `finished`), `url`, optional `cover_url`, optional comment (`comment_zh` + `comment_en`); or `from` an earlier entry of the show | shows the season with the title (迷宫饭 第二季 / Season 2) and the episode as 第 9 集 / E9; downloads the cover into its own storage |
 | Status | emoji, `text_zh` + `text_en`, optional `mood` and `clear_after` | expiry time |
 | Gallery | the file and `category`, optional caption (`caption_zh` + `caption_en`) | strips metadata, reads size |
 | Friend link | name, url, optional `avatar_url`, optional description (`desc_zh` + `desc_en`) | downloads the avatar |
@@ -40,11 +40,18 @@ Send `Authorization: Bearer <API_TOKEN>` on every write. The token lives in your
 
 **Share a song.** `POST /listen {"url": "https://music.youtube.com/watch?v=…", "comment_zh": "…", "comment_en": "…"}`. Only YouTube links work; if the owner sends a Spotify or NetEase link, say so and ask for a YouTube one (a YouTube Music link is best). If you know the song title and artist, send them as `track` and `artist`: the site's player shows them and finds lyrics by them. If the owner says the lyrics are wrong or missing, `PATCH /listen/{id} {"lyrics": "[00:35.60]…"}` with LRC text sets them; `{"lyrics": null}` goes back to looking them up.
 
-**What I'm watching.** `POST /watch {"title_zh": "葬送的芙莉莲", "title_en": "Frieren: Beyond Journey's End", "season": 2, "episode": 7, "url": "https://…", "cover_url": "https://…"}`. Each field holds one thing:
+**What I'm watching.** The timeline keeps only three moments of a show; the Now block at the top of the home page shows where the owner is in between.
+- Started a new show (开坑): `POST /watch {"title_zh": "葬送的芙莉莲", "title_en": "Frieren: Beyond Journey's End", "season": 2, "episode": 1, "url": "https://…", "cover_url": "https://…"}`.
+- Reached another episode, nothing else said: `PUT /watch/<id>/progress {"episode": 9}` (add `season` only when it changed). This updates the Now block and adds nothing to the timeline. Use the id of the show's newest entry; `GET /now` gives it as `watching.id` when it is the show in Now.
+- Said something about it (感想): `POST /watch {"from": "<id>", "episode": 9, "comment_zh": "…", "comment_en": "…"}`. `from` is an earlier entry of the same show: its title, link, cover and progress carry over, so send only what is new.
+- Finished it (看完): `POST /watch {"from": "<id>", "status": "finished"}`, with a comment if the owner said one. `status` does not carry over with `from`: a later thought about a finished show also needs `"status": "finished"`, or it posts as watching. A film is finished when it is posted: `POST /watch {…, "status": "finished"}` with no season or episode. A finished show stays in the Now block until another show is posted or its progress is updated; progress on a finished entry is refused (409), so a rewatch or a new season is a new `POST /watch`.
+
+Each field holds one thing:
 - `title_zh` / `title_en`: the show's official Chinese and English names, always both, and nothing else: no season, episode or remarks in the title.
-- `season` / `episode`: where the owner is, as numbers; the site renders them as `S2E7`. "看到第九集了" means `"episode": 9` (take the season from context; leave `season` out for a show with only one season). Leave both out for a film.
-- `comment_zh` / `comment_en`: only what the owner says about the show, such as a reaction, always both. Progress is never a comment: if all they said was which episode they reached, send no comment.
-- Progress on the show already up: if the newest watch entry is the same show, `PATCH /watch/<id>` with the new `season` / `episode` instead of posting it again.
+- `season` / `episode`: where the owner is, as numbers; the site adds the season to the title (`迷宫饭 第二季`, `Delicious in Dungeon Season 2`) and shows the episode as `第 7 集` / `E7`, so never write the season into the title yourself. "看到第九集了" means `"episode": 9` (take the season from context; leave `season` out for a show with only one season). Leave both out for a film.
+- `status`: `watching` (the default) or `finished`.
+- `comment_zh` / `comment_en`: only what the owner says about the show, such as a reaction, always both. Progress is never a comment: if all they said was which episode they reached, use the progress endpoint and send no comment.
+- `PATCH /watch/<id>` only corrects an entry (a wrong title, episode or status); it never moves the Now block.
 - The cover must be a public https image no larger than 5MB.
 
 **Set the status.** `PUT /status {"emoji": "🍵", "text_zh": "在赶 deadline", "text_en": "Chasing a deadline", "mood": "fidget", "clear_after": "today"}`.
@@ -98,5 +105,6 @@ The site is bilingual, and every Chinese text you send needs its English in the 
 | `unsupported_media_type` | Wrong content type, or not a supported image | Use JSON for bodies and multipart for files |
 | `remote_image_failed` | Could not download a cover or avatar | Ask for another image link, or leave it out |
 | `login_request_closed` | The login code expired or was already handled | Ask the owner to run `login` again for a new code |
+| `watch_finished` | Progress sent to an entry already marked finished | A rewatch or a new season is a new `POST /watch` |
 | `rate_limited` | Too many requests | Wait a minute |
 | `internal` | Site error | Tell the owner; do not retry in a loop |

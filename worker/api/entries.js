@@ -1,5 +1,5 @@
-import { badRequest, iso, json, notFound, readJson } from "../lib/http.js";
-import { BODY_MAX, idList, int, oneOf, requireEnglish, text, url, validate } from "../lib/validate.js";
+import { ApiError, badRequest, iso, json, notFound, readJson } from "../lib/http.js";
+import { BODY_MAX, id, idList, int, oneOf, requireEnglish, text, url, validate } from "../lib/validate.js";
 import { ulid } from "../lib/ulid.js";
 import { lyricsFromLrc, parseLrc, pickNeteaseSong, pickRecord, songOf } from "../lib/song.js";
 import { embedUrl, fetchOEmbed, parseYouTubeUrl, thumbnailUrl } from "../lib/youtube.js";
@@ -69,6 +69,7 @@ function serializeEntry(entry, img) {
         title_en: p.title_en ?? null,
         season: p.season ?? null,
         episode: p.episode ?? null,
+        status: p.status ?? "watching",
         url: p.url,
         cover: img(p.cover_image_id),
         comment_zh: entry.body_zh || null,
@@ -434,34 +435,71 @@ export async function retryEnrichment(env) {
 
 // Watch ---------------------------------------------------------------------
 
+export const WATCH_STATUSES = ["watching", "finished"];
+
 // The title is the show's name only; where the owner is in it is season
-// and episode, which the site shows as "S2E9".
+// and episode; the site adds the season to the title and shows the episode as "第 9 集" / "E9".
 const WATCH = {
   title_zh: text(200, { required: true }),
   title_en: text(200),
   season: int(0, 99),
   episode: int(0, 9999),
+  status: oneOf(WATCH_STATUSES),
   url: url({ required: true }),
   cover_url: url(),
   comment_zh: text(COMMENT_MAX),
   comment_en: text(COMMENT_MAX),
 };
 
+const WATCH_FROM = { ...WATCH, from: id({ required: true }) };
+const PROGRESS = { season: int(0, 99), episode: int(0, 9999, { required: true }) };
+
+function progressOf(payload) {
+  return payload.progress ?? { season: payload.season ?? null, episode: payload.episode ?? null };
+}
+
+export function withProgress(row) {
+  const payload = JSON.parse(row.payload);
+  if (!payload.progress) return row;
+  const { season, episode } = payload.progress;
+  return { ...row, payload: JSON.stringify({ ...payload, season, episode }) };
+}
+
+export const LATEST_WATCH_SQL = `SELECT * FROM entries WHERE kind = 'watch'
+  ORDER BY max(created_at, coalesce(json_extract(payload, '$.progress.at'), 0)) DESC, id DESC LIMIT 1`;
+
+async function sourceOf(db, input) {
+  if (!input.from) return {};
+  const source = (await loadEntry(db, "watch", input.from)).payload;
+  return {
+    title_zh: source.title_zh,
+    title_en: source.title_en ?? null,
+    url: source.url,
+    cover_image_id: source.cover_image_id ?? null,
+    ...progressOf(source),
+  };
+}
+
 export async function createWatch(c) {
-  const input = validate(await readJson(c.request), WATCH);
+  const body = await readJson(c.request);
+  const input = Object.hasOwn(body, "from")
+    ? validate(body, WATCH_FROM, { partial: true })
+    : validate(body, WATCH);
   requireEnglish(c.caller, input);
+  const base = await sourceOf(c.env.DB, input);
   const cover = input.cover_url ? await storeRemoteImage(c.env, input.cover_url) : null;
   const entryId = await insertEntry(c.env.DB, {
     kind: "watch",
     bodyZh: input.comment_zh ?? "",
     bodyEn: input.comment_en ?? null,
     payload: {
-      title_zh: input.title_zh,
-      title_en: input.title_en ?? null,
-      season: input.season ?? null,
-      episode: input.episode ?? null,
-      url: input.url,
-      cover_image_id: cover?.id ?? null,
+      title_zh: pick(input, "title_zh", base.title_zh),
+      title_en: pick(input, "title_en", base.title_en ?? null),
+      season: pick(input, "season", base.season ?? null),
+      episode: pick(input, "episode", base.episode ?? null),
+      status: input.status ?? "watching",
+      url: pick(input, "url", base.url),
+      cover_image_id: Object.hasOwn(input, "cover_url") ? (cover?.id ?? null) : (base.cover_image_id ?? null),
     },
   });
   await c.purge("watch");
@@ -469,15 +507,18 @@ export async function createWatch(c) {
 }
 
 export async function patchWatch(c) {
-  const entry = await loadEntry(c.env.DB, "watch", c.params.id);
+  await loadEntry(c.env.DB, "watch", c.params.id);
   const input = validate(await readJson(c.request), WATCH, { partial: true });
   requireEnglish(c.caller, input);
+  const newCover = input.cover_url ? await storeRemoteImage(c.env, input.cover_url) : null;
+  const entry = await loadEntry(c.env.DB, "watch", c.params.id);
   const payload = { ...entry.payload };
   for (const key of ["title_zh", "title_en", "season", "episode", "url"])
     if (Object.hasOwn(input, key)) payload[key] = input[key];
+  if (Object.hasOwn(input, "status")) payload.status = input.status ?? "watching";
+  if (payload.progress && Object.hasOwn(input, "season")) payload.progress = { ...payload.progress, season: input.season };
   const oldCover = payload.cover_image_id;
-  if (Object.hasOwn(input, "cover_url"))
-    payload.cover_image_id = input.cover_url ? (await storeRemoteImage(c.env, input.cover_url)).id : null;
+  if (Object.hasOwn(input, "cover_url")) payload.cover_image_id = newCover?.id ?? null;
   await updateEntry(c.env.DB, entry, {
     bodyZh: pick(input, "comment_zh", entry.body_zh) ?? "",
     bodyEn: pick(input, "comment_en", entry.body_en),
@@ -486,6 +527,33 @@ export async function patchWatch(c) {
   if (oldCover !== payload.cover_image_id) await deleteImagesIfUnused(c.env, [oldCover]);
   await c.purge("watch");
   return respondWith(c, entry.id);
+}
+
+export async function putWatchProgress(c) {
+  const entry = await loadEntry(c.env.DB, "watch", c.params.id);
+  const input = validate(await readJson(c.request), PROGRESS);
+  const progress = {
+    season: pick(input, "season", progressOf(entry.payload).season),
+    episode: input.episode,
+    at: Date.now(),
+  };
+  const result = await c.env.DB.prepare(
+    `UPDATE entries SET payload = json_set(payload, '$.progress', json(?))
+     WHERE id = ? AND coalesce(json_extract(payload, '$.status'), 'watching') != 'finished'`,
+  )
+    .bind(JSON.stringify(progress), entry.id)
+    .run();
+  if (!result.meta.changes) {
+    throw new ApiError(
+      409,
+      "watch_finished",
+      "这一条已经标记看完了。重看或开始新的一季，请 POST /watch 记一条新的。",
+    );
+  }
+  await c.purge("watch");
+  const row = await c.env.DB.prepare("SELECT * FROM entries WHERE id = ?").bind(entry.id).first();
+  const [watching] = await serializeEntries(c.env.DB, [withProgress(row)], c.mediaOrigin);
+  return json({ watching });
 }
 
 export const deleteWatch = (c) => removeEntry(c, "watch");

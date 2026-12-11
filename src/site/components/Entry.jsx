@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { T } from "../i18n.jsx";
 import { Markdown } from "../Markdown.jsx";
-import { episodeTag } from "../format.js";
+import { watchCardTag, watchLabel, watchTitle } from "../format.js";
 import { sized } from "../media.js";
 import { Lightbox } from "./Lightbox.jsx";
 import { PlayButton } from "./Player.jsx";
@@ -125,7 +125,7 @@ function Content({ item }) {
       return (
         <>
           <div className="k">
-            <T en="Watching" zh="在看" />
+            <T {...watchLabel(item.status)} />
           </div>
           <a className="card" href={item.url} {...EXTERNAL}>
             {item.cover && (
@@ -135,11 +135,13 @@ function Content({ item }) {
             )}
             <span>
               <h3>
-                <Bi en={item.title_en} zh={item.title_zh} />
+                <Bi {...watchTitle(item)} />
+                {watchCardTag(item) && (
+                  <span className="ep">
+                    <T {...watchCardTag(item)} />
+                  </span>
+                )}
               </h3>
-              {episodeTag(item.season, item.episode) && (
-                <span className="sub ep">{episodeTag(item.season, item.episode)}</span>
-              )}
               {item.comment_zh && (
                 <span className="sub">
                   <Bi en={item.comment_en} zh={item.comment_zh} />

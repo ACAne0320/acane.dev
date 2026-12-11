@@ -529,7 +529,7 @@
     },
     "/api/v1/watch": {
       "post": {
-        "summary": "Add a show or film (在看). The cover is downloaded into the site's storage.",
+        "summary": "Add a watch milestone (在看): starting a show, a thought about it, or finishing it. The cover is downloaded into the site's storage. Progress between milestones goes to PUT /api/v1/watch/{id}/progress instead.",
         "requestBody": {
           "required": true,
           "content": {
@@ -537,10 +537,6 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "title_zh",
-                  "url"
-                ],
                 "properties": {
                   "title_zh": {
                     "type": "string",
@@ -571,6 +567,14 @@
                     "maximum": 9999,
                     "description": "Episode the owner is on, e.g. 9."
                   },
+                  "status": {
+                    "enum": [
+                      "watching",
+                      "finished",
+                      null
+                    ],
+                    "description": "watching (default; null means the same) or finished. A film is finished when posted. Does not carry over with from."
+                  },
                   "url": {
                     "type": "string",
                     "format": "uri",
@@ -597,8 +601,25 @@
                       "null"
                     ],
                     "maxLength": 500
+                  },
+                  "from": {
+                    "$ref": "#/components/schemas/Id",
+                    "description": "An earlier watch entry of the same show. Its title, url, cover and current progress carry over; any field sent here overrides them. With from, title_zh and url are optional."
                   }
-                }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "title_zh",
+                      "url"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "from"
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -608,6 +629,9 @@
             "$ref": "#/components/responses/Watch"
           },
           "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
             "$ref": "#/components/responses/Error"
           },
           "422": {
@@ -632,7 +656,7 @@
         }
       ],
       "patch": {
-        "summary": "Edit a watch entry.",
+        "summary": "Correct a watch entry's card. Does not move the Now block; use PUT /api/v1/watch/{id}/progress for progress.",
         "requestBody": {
           "required": true,
           "content": {
@@ -670,6 +694,14 @@
                     "minimum": 0,
                     "maximum": 9999,
                     "description": "Episode the owner is on, e.g. 9."
+                  },
+                  "status": {
+                    "enum": [
+                      "watching",
+                      "finished",
+                      null
+                    ],
+                    "description": "null means watching."
                   },
                   "url": {
                     "type": "string",
@@ -729,6 +761,84 @@
             "$ref": "#/components/responses/Deleted"
           },
           "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/watch/{id}/progress": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "put": {
+        "summary": "Set how far the owner has got in a show. Updates the Now block only: the timeline card and its time stay as written, and the show becomes the one in Now.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "episode"
+                ],
+                "properties": {
+                  "season": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 99,
+                    "description": "Omit to keep the current season."
+                  },
+                  "episode": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9999
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The show as the Now block shows it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "watching"
+                  ],
+                  "properties": {
+                    "watching": {
+                      "$ref": "#/components/schemas/Watch"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -2155,6 +2265,7 @@
                   "internal",
                   "too_many_login_requests",
                   "login_request_closed",
+                  "watch_finished",
                   "busy"
                 ]
               },
@@ -2344,6 +2455,7 @@
           "title_en",
           "season",
           "episode",
+          "status",
           "url",
           "cover",
           "comment_zh",
@@ -2367,14 +2479,21 @@
               "integer",
               "null"
             ],
-            "description": "Season number; null for films and one-season shows."
+            "description": "Season number; null for films and one-season shows. In /now, the current season."
           },
           "episode": {
             "type": [
               "integer",
               "null"
             ],
-            "description": "The episode the owner is on. Shown with season as S2E9."
+            "description": "The episode the entry was written at, shown as 第 9 集 / E9 (the season is shown with the title). In /now, where the owner is now."
+          },
+          "status": {
+            "enum": [
+              "watching",
+              "finished"
+            ],
+            "description": "Entries written before this field existed are watching."
           },
           "url": {
             "type": "string"
@@ -2634,7 +2753,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The watch entry touched last, by a new entry or by progress, with its current season and episode. A finished show stays here until another show is posted or updated."
           },
           "playing": {
             "type": "object",
