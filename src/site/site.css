@@ -2485,11 +2485,20 @@ dl.meta dd {
   color: var(--ink);
 }
 
-.gal {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: start;
+.gal-lanes {
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
+}
+.gal-lanes[data-lanes="2"] {
+  display: none;
+}
+.gal-lane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 
 .gal figure {
@@ -2794,8 +2803,12 @@ dl.meta dd {
     gap: 8px;
   }
 
-  .gal {
-    grid-template-columns: repeat(2, 1fr);
+  .gal-lanes[data-lanes="3"] {
+    display: none;
+  }
+
+  .gal-lanes[data-lanes="2"] {
+    display: flex;
   }
 
   .lightbox .stage {

@@ -5,6 +5,7 @@ import { captionOf, Lightbox } from "../components/Lightbox.jsx";
 import { dayOf } from "../format.js";
 import { T } from "../i18n.jsx";
 import { useLocale } from "../prefs.js";
+import { masonry } from "../masonry.js";
 import { sized } from "../media.js";
 import { STICKER_PACKS } from "../stickers.js";
 
@@ -185,6 +186,34 @@ const TABS = [
   ["reference", "设定图", "Reference"],
 ];
 
+const GALLERY_LANES = [3, 2];
+const CAPTION_HEIGHT = 0.1;
+
+function Picture({ item, en, onOpen }) {
+  return (
+    <figure>
+      <a
+        href={item.image.url}
+        onClick={(event) => {
+          event.preventDefault();
+          onOpen();
+        }}
+      >
+        <img
+          alt={captionOf(item, en)}
+          height={item.image.height}
+          loading="lazy"
+          {...sized(item.image.url, 320)}
+          width={item.image.width}
+        />
+      </a>
+      <figcaption>
+        {item.caption_zh ? <Bi en={item.caption_en} zh={item.caption_zh} /> : dayOf(item.created_at).slice(5)}
+      </figcaption>
+    </figure>
+  );
+}
+
 function Gallery({ pages }) {
   const en = useLocale() === "en-US";
   // Open on the first tab that has pictures.
@@ -212,27 +241,16 @@ function Gallery({ pages }) {
       </div>
       {items.length ? (
         <div className="gal">
-          {items.map((item, index) => (
-            <figure key={item.id}>
-              <a
-                href={item.image.url}
-                onClick={(event) => {
-                  event.preventDefault();
-                  setOpen(index);
-                }}
-              >
-                <img
-                  alt={captionOf(item, en)}
-                  height={item.image.height}
-                  loading="lazy"
-                  {...sized(item.image.url, 320)}
-                  width={item.image.width}
-                />
-              </a>
-              <figcaption>
-                {item.caption_zh ? <Bi en={item.caption_en} zh={item.caption_zh} /> : dayOf(item.created_at).slice(5)}
-              </figcaption>
-            </figure>
+          {GALLERY_LANES.map((columns) => (
+            <div className="gal-lanes" data-lanes={columns} key={columns}>
+              {masonry(items.map((item) => item.image), columns, CAPTION_HEIGHT).map((lane, laneIndex) => (
+                <div className="gal-lane" key={laneIndex}>
+                  {lane.map((index) => (
+                    <Picture en={en} item={items[index]} key={items[index].id} onOpen={() => setOpen(index)} />
+                  ))}
+                </div>
+              ))}
+            </div>
           ))}
         </div>
       ) : (
