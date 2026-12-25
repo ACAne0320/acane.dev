@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Bi } from "../components/Entry.jsx";
 import { Icon } from "../components/Icon.jsx";
 import { captionOf, Lightbox } from "../components/Lightbox.jsx";
-import { dayOf } from "../format.js";
 import { T } from "../i18n.jsx";
 import { useLocale } from "../prefs.js";
-import { masonry } from "../masonry.js";
+import { justify, rowHeight } from "../justify.js";
 import { sized } from "../media.js";
 import { STICKER_PACKS } from "../stickers.js";
 
@@ -186,12 +185,16 @@ const TABS = [
   ["reference", "设定图", "Reference"],
 ];
 
-const GALLERY_LANES = [3, 2];
-const CAPTION_HEIGHT = 0.1;
+const GALLERY_FITS = {
+  wide: { width: 600, gap: 10, height: 220, minWidth: 110 },
+  narrow: { width: 358, gap: 10, height: 200, minWidth: 100 },
+};
 
-function Picture({ item, en, onOpen }) {
+const imageWidth = (cssWidth) => Math.min(960, Math.ceil(cssWidth / 160) * 160);
+
+function Picture({ item, en, share, width, onOpen }) {
   return (
-    <figure>
+    <figure style={{ flexGrow: share }}>
       <a
         href={item.image.url}
         onClick={(event) => {
@@ -203,14 +206,44 @@ function Picture({ item, en, onOpen }) {
           alt={captionOf(item, en)}
           height={item.image.height}
           loading="lazy"
-          {...sized(item.image.url, 320)}
+          {...sized(item.image.url, imageWidth(width))}
           width={item.image.width}
         />
       </a>
-      <figcaption>
-        {item.caption_zh ? <Bi en={item.caption_en} zh={item.caption_zh} /> : dayOf(item.created_at).slice(5)}
-      </figcaption>
+      {item.caption_zh ? (
+        <figcaption>
+          <Bi en={item.caption_en} zh={item.caption_zh} />
+        </figcaption>
+      ) : null}
     </figure>
+  );
+}
+
+function GalleryRows({ items, fitName, en, onOpen }) {
+  const fit = GALLERY_FITS[fitName];
+  const sizes = items.map((item) => item.image);
+  return (
+    <div className="gal-rows" data-fit={fitName}>
+      {justify(sizes, fit).map((row) => {
+        const ratios = row.map((index) => sizes[index].width / sizes[index].height);
+        const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
+        const height = rowHeight(ratios, fit.width, fit.gap);
+        return (
+          <div className="gal-row" key={items[row[0]].id}>
+            {row.map((index, place) => (
+              <Picture
+                en={en}
+                item={items[index]}
+                key={items[index].id}
+                onOpen={() => onOpen(index)}
+                share={ratios[place] / total}
+                width={height * ratios[place]}
+              />
+            ))}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -241,16 +274,8 @@ function Gallery({ pages }) {
       </div>
       {items.length ? (
         <div className="gal">
-          {GALLERY_LANES.map((columns) => (
-            <div className="gal-lanes" data-lanes={columns} key={columns}>
-              {masonry(items.map((item) => item.image), columns, CAPTION_HEIGHT).map((lane, laneIndex) => (
-                <div className="gal-lane" key={laneIndex}>
-                  {lane.map((index) => (
-                    <Picture en={en} item={items[index]} key={items[index].id} onOpen={() => setOpen(index)} />
-                  ))}
-                </div>
-              ))}
-            </div>
+          {Object.keys(GALLERY_FITS).map((fitName) => (
+            <GalleryRows en={en} fitName={fitName} items={items} key={fitName} onOpen={setOpen} />
           ))}
         </div>
       ) : (

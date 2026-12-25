@@ -2485,23 +2485,23 @@ dl.meta dd {
   color: var(--ink);
 }
 
-.gal-lanes {
+.gal-rows {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.gal-lanes[data-lanes="2"] {
-  display: none;
-}
-.gal-lane {
-  display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 10px;
-  min-width: 0;
+}
+.gal-rows[data-fit="narrow"] {
+  display: none;
+}
+.gal-row {
+  display: flex;
+  gap: 10px;
 }
 
 .gal figure {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
 }
 
@@ -2519,10 +2519,21 @@ dl.meta dd {
 }
 
 .gal figcaption {
-  margin-top: 5px;
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  padding: 2px 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.42);
+  backdrop-filter: blur(6px);
   font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
+  line-height: 16px;
+  color: #fff;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 .lightbox {
@@ -2803,11 +2814,11 @@ dl.meta dd {
     gap: 8px;
   }
 
-  .gal-lanes[data-lanes="3"] {
+  .gal-rows[data-fit="wide"] {
     display: none;
   }
 
-  .gal-lanes[data-lanes="2"] {
+  .gal-rows[data-fit="narrow"] {
     display: flex;
   }
 
